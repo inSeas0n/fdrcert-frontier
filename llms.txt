@@ -1,4 +1,4 @@
-# FDRCert (`inSeas0n/fdrcert-frontier`, v1.0.0)
+# FDRCert (`inSeas0n/fdrcert-frontier`, v1.0.0 · DOI `10.5281/zenodo.25407629` · Concept `10.5281/zenodo.25407628`)
 > Proof-Carrying Exact Rational Multiple-Testing & Robust Certifier uniting two-branch weighted BH (`FD1`), compound `e`-value & Sun-Cai local FDR (`FD2`), ordered sequential fallback (`FD3`), post-selection `p`-carving (`FD4`), and clipped TV-ball `RIPr` (`FD5`) with 50/50 4-way parity across Pure-`Init` Lean `4.37.0`, Python `Fraction`, Z3, and zero-FMA `C11/AVX-512F` (`0 B` GPU). Independent research by Jordan D. Endres (ORCID `0009-0007-1081-324X`, https://jordanendres.com); not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Core Entrypoints
