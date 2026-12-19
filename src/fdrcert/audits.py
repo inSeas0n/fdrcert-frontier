@@ -1,16 +1,19 @@
 """Strictly read-only (?mode=ro&immutable=1) Channel-1 Connectome SQLite audits.
 
-Audits three local Connectome decision databases with verified zero-write invariance:
-  1. %LOCALAPPDATA%/connectome/ev_calibration.sqlite -> FD1 (certified wBH) & FD2 (compound-e SL peeling)
-  2. %LOCALAPPDATA%/connectome/aaeli_state.sqlite    -> FD3 (ordered Proc. 1 + fallback) & FD5 (TV-ball RIPr)
-  3. %LOCALAPPDATA%/connectome/ledger.sqlite         -> FD4 (eps=1/2 p-carving file-drawer & Chebyshev)
+Audits three local research-harness SQLite decision databases with verified zero-write invariance:
+  1. ev_calibration.sqlite -> FD1 (certified wBH) & FD2 (compound-e SL peeling)
+  2. aaeli_state.sqlite    -> FD3 (ordered Proc. 1 + fallback) & FD5 (TV-ball RIPr)
+  3. ledger.sqlite         -> FD4 (eps=1/2 p-carving file-drawer & Chebyshev)
+
+Override the database directory with `FDRCERT_CONNECTOME_DIR`, or use
+`create_synthetic_connectome_dir` for self-contained portable CI verification.
 """
 
 from __future__ import annotations
 
 import os
 import sqlite3
-import urllib.parse
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -52,14 +55,98 @@ from fdrcert.wbh_certified import (
 
 
 def default_connectome_dir() -> Path:
+    env_dir = os.environ.get("FDRCERT_CONNECTOME_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
     local_app = os.environ.get("LOCALAPPDATA", "")
-    return Path(local_app) / "connectome"
+    return Path(local_app) / "connectome" if local_app else Path.home() / ".local" / "share" / "connectome"
 
 
 def _sqlite_ro_uri(db_path: Path) -> str:
-    posix = db_path.resolve().as_posix()
-    encoded = urllib.parse.quote(posix, safe="/:")
-    return f"file:///{encoded}?mode=ro&immutable=1"
+    return f"{db_path.resolve().as_uri()}?mode=ro&immutable=1"
+
+
+def create_synthetic_connectome_dir(target_dir: Path) -> Path:
+    """Create deterministic, schema-exact synthetic SQLite fixtures for portable 0-skip CI."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    ev_path = target_dir / "ev_calibration.sqlite"
+    if ev_path.exists():
+        ev_path.unlink()
+    with sqlite3.connect(ev_path) as conn:
+        conn.execute(
+            "CREATE TABLE ev_predictions ("
+            "prediction_id INTEGER PRIMARY KEY, "
+            "domain TEXT, "
+            "predicted_p REAL, "
+            "predicted_ev REAL, "
+            "realized_outcome INTEGER)"
+        )
+        domains = ("formal", "geometry", "silicon", "systems")
+        rows = [
+            (
+                idx + 1,
+                domains[idx % len(domains)],
+                round(0.45 + 0.50 * ((idx * 17) % 65) / 64.0, 4),
+                round(50.0 + float(idx), 2),
+                1 if idx % 3 != 0 else 0,
+            )
+            for idx in range(65)
+        ]
+        conn.executemany(
+            "INSERT INTO ev_predictions VALUES (?, ?, ?, ?, ?)",
+            rows,
+        )
+
+    aaeli_path = target_dir / "aaeli_state.sqlite"
+    if aaeli_path.exists():
+        aaeli_path.unlink()
+    with sqlite3.connect(aaeli_path) as conn:
+        conn.execute(
+            "CREATE TABLE aaeli_sessions ("
+            "session_id TEXT PRIMARY KEY, "
+            "alpha REAL, "
+            "step_count INTEGER, "
+            "audit_count INTEGER, "
+            "status TEXT)"
+        )
+        conn.execute(
+            "CREATE TABLE aaeli_observations ("
+            "step_t INTEGER PRIMARY KEY, "
+            "pi_t REAL, "
+            "audited INTEGER, "
+            "oracle_label REAL, "
+            "raw_judge_mean REAL, "
+            "debiased_pred REAL)"
+        )
+        conn.execute("CREATE TABLE hubj_profiles (profile_id TEXT PRIMARY KEY, judge_id TEXT)")
+        conn.execute(
+            "INSERT INTO aaeli_sessions VALUES (?, ?, ?, ?, ?)",
+            ("synth-aaeli-001", 0.05, 60, 24, "COMPLETED"),
+        )
+        conn.execute("INSERT INTO hubj_profiles VALUES (?, ?)", ("prof-1", "judge-synth"))
+        obs_rows = []
+        for t in range(1, 61):
+            audited = 1 if (t % 5 in (1, 3)) else 0
+            label = 1.0 if (audited and t % 3 != 0) else (0.0 if audited else None)
+            jm = 0.42 if t % 3 == 0 else (0.62 if t % 3 == 1 else 0.81)
+            obs_rows.append((t, 0.4, audited, label, jm, jm))
+        conn.executemany("INSERT INTO aaeli_observations VALUES (?, ?, ?, ?, ?, ?)", obs_rows)
+
+    ledger_path = target_dir / "ledger.sqlite"
+    if ledger_path.exists():
+        ledger_path.unlink()
+    with sqlite3.connect(ledger_path) as conn:
+        conn.execute("CREATE TABLE runs (run_id INTEGER PRIMARY KEY, verdict TEXT)")
+        conn.execute("CREATE TABLE graveyard_fts (entry_id INTEGER PRIMARY KEY, note TEXT)")
+        verdicts = ["RECORD"] * 12 + ["LIVE"] * 7 + ["KILLED"] * 81
+        conn.executemany("INSERT INTO runs VALUES (?, ?)", [(i + 1, v) for i, v in enumerate(verdicts)])
+        conn.executemany(
+            "INSERT INTO graveyard_fts VALUES (?, ?)",
+            [(i + 1, f"synthetic-graveyard-{i + 1}") for i in range(81)],
+        )
+
+    return target_dir
 
 
 def _snapshot_db_files(db_path: Path) -> dict[str, tuple[int, int] | None]:
@@ -75,7 +162,7 @@ def _snapshot_db_files(db_path: Path) -> dict[str, tuple[int, int] | None]:
 
 
 def audit_ev_calibration(db_path: Path | None = None) -> dict[str, Any]:
-    """Read-only FD1 + FD2 audit over `%LOCALAPPDATA%/connectome/ev_calibration.sqlite`."""
+    """Read-only FD1 + FD2 audit over `ev_calibration.sqlite`."""
     path = db_path if db_path is not None else default_connectome_dir() / "ev_calibration.sqlite"
     before = _snapshot_db_files(path)
     with sqlite3.connect(_sqlite_ro_uri(path), uri=True) as conn:
@@ -195,7 +282,7 @@ def audit_ev_calibration(db_path: Path | None = None) -> dict[str, Any]:
 
 
 def audit_aaeli_state(db_path: Path | None = None) -> dict[str, Any]:
-    """Read-only FD3 + FD5 audit over `%LOCALAPPDATA%/connectome/aaeli_state.sqlite`."""
+    """Read-only FD3 + FD5 audit over `aaeli_state.sqlite`."""
     path = db_path if db_path is not None else default_connectome_dir() / "aaeli_state.sqlite"
     before = _snapshot_db_files(path)
     with sqlite3.connect(_sqlite_ro_uri(path), uri=True) as conn:
@@ -307,7 +394,7 @@ def audit_aaeli_state(db_path: Path | None = None) -> dict[str, Any]:
 
 
 def audit_ledger(db_path: Path | None = None) -> dict[str, Any]:
-    """Read-only FD4 p-carving file-drawer audit over `%LOCALAPPDATA%/connectome/ledger.sqlite`."""
+    """Read-only FD4 p-carving file-drawer audit over `ledger.sqlite`."""
     path = db_path if db_path is not None else default_connectome_dir() / "ledger.sqlite"
     before = _snapshot_db_files(path)
     with sqlite3.connect(_sqlite_ro_uri(path), uri=True) as conn:
@@ -376,15 +463,35 @@ def audit_ledger(db_path: Path | None = None) -> dict[str, Any]:
     }
 
 
-def run_all_channel1_audits(connectome_dir: Path | None = None) -> dict[str, Any]:
+def _has_connectome_dbs(base: Path) -> bool:
+    return all(
+        (base / name).is_file() for name in ("ev_calibration.sqlite", "aaeli_state.sqlite", "ledger.sqlite")
+    )
+
+
+def run_all_channel1_audits(
+    connectome_dir: Path | None = None,
+    *,
+    fallback_synthetic: bool = False,
+) -> dict[str, Any]:
     """Execute all 3 read-only Channel-1 Connectome audits and verify 0-write invariance."""
     base = connectome_dir if connectome_dir is not None else default_connectome_dir()
-    ev = audit_ev_calibration(base / "ev_calibration.sqlite")
-    aaeli = audit_aaeli_state(base / "aaeli_state.sqlite")
-    ledger = audit_ledger(base / "ledger.sqlite")
+    if fallback_synthetic and not _has_connectome_dbs(base):
+        with tempfile.TemporaryDirectory(prefix="fdrcert_synth_") as tmp_dir:
+            synth_base = create_synthetic_connectome_dir(Path(tmp_dir))
+            ev = audit_ev_calibration(synth_base / "ev_calibration.sqlite")
+            aaeli = audit_aaeli_state(synth_base / "aaeli_state.sqlite")
+            ledger = audit_ledger(synth_base / "ledger.sqlite")
+        source_mode = "synthetic_fallback"
+    else:
+        ev = audit_ev_calibration(base / "ev_calibration.sqlite")
+        aaeli = audit_aaeli_state(base / "aaeli_state.sqlite")
+        ledger = audit_ledger(base / "ledger.sqlite")
+        source_mode = "local_readonly"
     all_zero_writes = bool(ev["zero_writes"] and aaeli["zero_writes"] and ledger["zero_writes"])
     return {
         "schema_version": "fdrcert-channel1-v1",
+        "source_mode": source_mode,
         "all_zero_writes": all_zero_writes,
         "anchors": {
             "ev_calibration": ev,

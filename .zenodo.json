@@ -1,0 +1,40 @@
+{
+  "title": "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection & TV-Ball RIPr Certifier",
+  "version": "1.0.0",
+  "publication_date": "2026-12-19",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Strictly CPU-only (0 B GPU), zero-float trusted-computing-base proof-carrying statistical certifier unifying calibrated two-branch weighted Benjamini-Hochberg (FD1), compound e-value and Sun-Cai subset-peeled local FDR screening (FD2), ordered sequential rejection-count and fallback procedures with exact Benjamini-Yekutieli harmonics (FD3), post-selection p-carving thresholds and Chebyshev splits (FD4), and clipped total-variation reverse information projection (TV-ball RIPr) composite-null e-variables (FD5). Features a 7-module Pure-Init Lean 4.37.0 constructive tower (199 positive / 191 public theorems, 5/5 paranoid + Palomar kernels, 0 Mathlib, 0 Classical.choice, 10/10 failing negative controls), 30/30 Z3 QF_LRA/QF_NRA checks (0 unknown), zero-FMA C11/AVX-512F acceleration (up to 11.37x at 0.0-ULP uint64 parity), 50/50 4-way cryptographic golden vectors, read-only Channel-1 operational SQLite audits (5.26x FD4 file-drawer tightening, 0 writes), and 16/16 fail-closed red-team probes. Hybrid licensing: MIT (code), CC0-1.0 (Lean proofs, golden vectors, and benchmark summaries), CC-BY-4.0 (technical report and figures in paper/). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "false-discovery-rate",
+    "weighted-benjamini-hochberg",
+    "compound-p-values",
+    "local-fdr",
+    "ordered-fallback",
+    "p-carving",
+    "selective-inference",
+    "tv-ball-ripr",
+    "e-values",
+    "lean4",
+    "z3",
+    "avx-512"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/fdrcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

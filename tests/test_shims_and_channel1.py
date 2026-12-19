@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 from bench.run_all_suites import run_cohort_c_redteam
 
-from fdrcert.audits import run_all_channel1_audits
+from fdrcert.audits import (
+    create_synthetic_connectome_dir,
+    default_connectome_dir,
+    run_all_channel1_audits,
+)
 from fdrcert.receipts import CODE_FD1A_UNCALIBRATED_FALLBACK, FDRCertError, verify_receipt_integrity
 from fdrcert.shims import (
     certify_compound_sl,
@@ -62,8 +67,7 @@ def test_law_5a1_decision_shims_pass_and_fail_closed() -> None:
     assert exc.value.code == CODE_FD1A_UNCALIBRATED_FALLBACK
 
 
-def test_strictly_readonly_channel1_connectome_audits() -> None:
-    report = run_all_channel1_audits()
+def _assert_channel1_report_valid(report: dict[str, Any]) -> None:
     assert report["all_zero_writes"] is True
 
     ev = report["anchors"]["ev_calibration"]
@@ -91,6 +95,20 @@ def test_strictly_readonly_channel1_connectome_audits() -> None:
     assert ledger["fd4"]["carving_threshold_xi"] == "19/2000"
     assert verify_receipt_integrity(ledger["fd4"]["fd4a_receipt"]) is True
     assert verify_receipt_integrity(ledger["fd4"]["fd4b_receipt"]) is True
+
+
+def test_strictly_readonly_channel1_connectome_audits(tmp_path: Path) -> None:
+    synth_dir = create_synthetic_connectome_dir(tmp_path / "connectome")
+    synth_report = run_all_channel1_audits(synth_dir)
+    _assert_channel1_report_valid(synth_report)
+
+    local_dir = default_connectome_dir()
+    if all(
+        (local_dir / name).is_file()
+        for name in ("ev_calibration.sqlite", "aaeli_state.sqlite", "ledger.sqlite")
+    ):
+        local_report = run_all_channel1_audits(local_dir)
+        _assert_channel1_report_valid(local_report)
 
 
 def test_ten_class_redteam_zero_fn_zero_fp() -> None:

@@ -1,0 +1,15 @@
+# FDRCert (`inSeas0n/fdrcert-frontier`, v1.0.0)
+> Proof-Carrying Exact Rational Multiple-Testing & Robust Certifier uniting two-branch weighted BH (`FD1`), compound `e`-value & Sun-Cai local FDR (`FD2`), ordered sequential fallback (`FD3`), post-selection `p`-carving (`FD4`), and clipped TV-ball `RIPr` (`FD5`) with 50/50 4-way parity across Pure-`Init` Lean `4.37.0`, Python `Fraction`, Z3, and zero-FMA `C11/AVX-512F` (`0 B` GPU). Independent research by Jordan D. Endres (ORCID `0009-0007-1081-324X`, https://jordanendres.com); not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+
+## Core Entrypoints
+- [README.md](README.md): Overview, five pillars (`FD1`–`FD5`), metrics, quickstart, hybrid licenses (`MIT` / `CC0-1.0` / `CC-BY-4.0`).
+- [src/fdrcert/shims.py](src/fdrcert/shims.py) & [src/fdrcert/cli.py](src/fdrcert/cli.py): Zero-float TCB shims (`analytic_bridge_assumptions`) and `fdrcert` CLI (`verify-golden|audit-local|bench`).
+- [lean/VerifyAxioms.lean](lean/VerifyAxioms.lean) & [lean/Challenge.lean](lean/Challenge.lean): Pure-`Init` Lean `4.37.0` (`199` pos / `191` pub thms, `71` audited, `31` Challenge: `24 [propext]`, `7 [propext, Quot.sound]`; `0` Mathlib/`Classical.choice`/`sorryAx`; `5/5` kernels; `10/10` neg).
+- [c/fdrcert_avx512.c](c/fdrcert_avx512.c) & [proofs/symbolic/verify_fdrcert_z3.py](proofs/symbolic/verify_fdrcert_z3.py): Zero-FMA `C11/AVX-512F` (`11.37x` FD3, `4.57x` FD1, `3.16x` FD2, `2.07x` FD5, `0.0`-ULP); `30/30` Z3 (`0` `unknown`, `0.101 s`).
+- [artifacts/benchmark_summary.json](artifacts/benchmark_summary.json) & [paper/main.tex](paper/main.tex): Sealed metrics (`50/50` 4-way, `5.26x` FD4 carve, `16/16` red-team blocked, `0` writes) and CC-BY-4.0 report.
+
+## Reproducible Verification (`0 B` GPU, `concurrency = 1`)
+- `sha256sum -c SHA256SUMS.txt`
+- `lake -d lean build && (cd lean && lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean && lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean)`
+- `bash c/build_native.sh && uv sync --locked --extra dev && uv run --no-sync python proofs/symbolic/verify_fdrcert_z3.py`
+- `uv run --no-sync fdrcert verify-golden && uv run --no-sync pytest -v && uv run --no-sync ruff check . && uv run --no-sync ty check`

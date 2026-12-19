@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $srcFile = Join-Path $PSScriptRoot 'fdrcert_avx512.c'
-$artifactsDir = Join-Path $repoRoot 'artifacts'
+$artifactsDir = Join-Path $repoRoot 'artifacts\build'
 New-Item -ItemType Directory -Force -Path $artifactsDir | Out-Null
 
 $outDll = Join-Path $artifactsDir 'fdrcert_avx512.dll'

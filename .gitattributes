@@ -1,0 +1,28 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.lean text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.ps1 text eol=lf
+*.sh text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.cff text eol=lf
+*.svg text eol=lf
+*.tex text eol=lf
+*.sty text eol=lf
+*.bib text eol=lf
+*.sha256 text eol=lf
+LICENSE text eol=lf
+LICENSE-DATA-CC0 text eol=lf
+LICENSE-DOCS-CC-BY-4.0 text eol=lf
+lean-toolchain text eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

@@ -11,8 +11,14 @@ build/
 
 # Lean Lake build artifacts
 lean/.lake/
+lean/build/
+out/
 
-# C/MSVC temporary build objects
+# Native compiled shared libraries & MSVC build objects (zero-binary source tree)
+artifacts/build/
+artifacts/*.dll
+artifacts/*.so
+artifacts/*.dylib
 c/build_obj/
 *.obj
 *.exp
@@ -20,6 +26,17 @@ c/build_obj/
 *.pdb
 *.new.dll
 
+# Compiled manuscript binaries & LaTeX intermediates (one-level; keep paper/assets/*.pdf tracked)
+paper/*.pdf
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+
 # OS / editors
 .DS_Store
 Thumbs.db
+*.tmp
+*.bak

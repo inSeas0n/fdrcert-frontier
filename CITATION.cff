@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use FDRCert in research or software, please cite it using this metadata."
+title: "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection & TV-Ball RIPr Certifier"
+version: "1.0.0"
+date-released: "2026-12-19"
+type: software
+license:
+  - MIT
+  - CC0-1.0
+  - CC-BY-4.0
+repository-code: "https://github.com/inSeas0n/fdrcert-frontier"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+keywords:
+  - false-discovery-rate
+  - weighted-benjamini-hochberg
+  - compound-p-values
+  - local-fdr
+  - ordered-fallback
+  - p-carving
+  - selective-inference
+  - tv-ball-ripr
+  - e-values
+  - lean4
+  - z3
+  - avx-512
+abstract: >-
+  FDRCert is a strictly CPU-only (0 B GPU), zero-float trusted-computing-base
+  proof-carrying certifier for adaptive multiple testing, post-selection
+  inference, and robust composite hypothesis testing across five exact rational
+  theorem families: two-branch weighted Benjamini-Hochberg calibration (FD1),
+  compound e-value and Sun-Cai subset-peeled local FDR screening (FD2), ordered
+  sequential rejection-count and fallback procedures with exact harmonic
+  penalties (FD3), randomized p-carving file-drawer thresholding and Chebyshev
+  splits (FD4), and clipped TV-ball reverse information projection (RIPr)
+  composite-null e-variables (FD5). It unites a 7-module Pure-Init Lean 4.37.0
+  constructive proof tower with 5-kernel Palomar audit artifacts, a 30/30 Z3
+  QF_LRA/QF_NRA symbolic verifier, and a zero-dependency zero-FMA C11/AVX-512F
+  engine locked by 50/50 4-way cryptographic golden vectors.

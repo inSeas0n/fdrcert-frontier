@@ -322,7 +322,7 @@ def run_cohort_b_channel1_and_simd(
     n_clusters: int = 24,
 ) -> dict[str, Any]:
     """Cohort B: Read-only Channel-1 Connectome audits + AVX-512F vs scalar A/B benchmark."""
-    channel1 = run_all_channel1_audits()
+    channel1 = run_all_channel1_audits(fallback_synthetic=True)
     bridge = FDRCertNativeBridge()
     rng = np.random.default_rng(20261218)
 
@@ -673,8 +673,23 @@ def run_all_benchmarks(
     return summary
 
 
-def main() -> int:
-    summary = run_all_benchmarks()
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run FDRCert Cohorts A/B/C verification suites.")
+    parser.add_argument("--n-boot", type=int, default=5_000, help="Bootstrap resamples")
+    parser.add_argument("--batch-size", type=int, default=10_000, help="SIMD batch size")
+    parser.add_argument(
+        "--no-write",
+        action="store_true",
+        help="Do not overwrite artifacts/benchmark_summary.json",
+    )
+    args = parser.parse_args(argv)
+    summary = run_all_benchmarks(
+        n_boot=args.n_boot,
+        batch_size=args.batch_size,
+        write_artifact=not args.no_write,
+    )
     print(json.dumps(summary, indent=2))
     return 0 if summary["all_passed"] else 1
 

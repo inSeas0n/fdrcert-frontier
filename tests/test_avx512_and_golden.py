@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -31,8 +32,9 @@ def test_four_way_bit_exact_golden_parity() -> None:
 
     bridge = FDRCertNativeBridge()
     assert bridge.abi_version == 10000
-    assert bridge.compiled_with_avx512f is True
-    assert bridge.has_avx512f is True
+    if sys.platform == "win32":
+        assert bridge.compiled_with_avx512f is True
+        assert bridge.has_avx512f is True
 
     for vec in vectors:
         pillar = vec["pillar"]

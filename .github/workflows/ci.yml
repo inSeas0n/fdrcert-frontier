@@ -1,0 +1,101 @@
+name: FDRCert CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CUDA_VISIBLE_DEVICES: "-1"
+  HIPPO_TELEMETRY: "0"
+  CONNECTOME_DISABLE_LEDGER: "1"
+  ELAN_NO_UPDATE: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS.txt integrity manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Cache Lean 4.37.0 Toolchain (elan)
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-elan-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Setup Lean 4.37.0 (elan)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          if ! command -v elan >/dev/null 2>&1; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          TOOLCHAIN="$(tr -d '\r\n' < lean/lean-toolchain)"
+          elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Sequential Pure-Init Lean 4.37.0 Build, Axioms, Challenge, Golden Vectors & 10 Neg Controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd lean && lake build)
+          (cd lean && lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean)
+          (cd lean && lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean)
+          (cd lean && lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean)
+          git diff --exit-code artifacts/golden_vectors.json artifacts/golden_vectors.json.sha256
+          for f in lean/neg/neg_*.lean; do
+            echo "Checking negative control: $f"
+            rel="${f#lean/}"
+            if (cd lean && lake env lean -D warningAsError=true -D warn.sorry=true "$rel") >/tmp/neg.out 2>&1; then
+              echo "ERROR: negative control unexpectedly passed: $f"
+              cat /tmp/neg.out
+              exit 1
+            fi
+          done
+
+      - name: Build zero-dep C11 shared library (zero-FMA portable scalar fallback)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash c/build_native.sh
+
+      - name: Install uv and Python 3.14
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Sync Python dependencies
+        shell: bash
+        run: uv sync --locked --extra dev
+
+      - name: Verify 4-way golden parity, 30/30 Z3, Cohorts A/B/C, pytest, ruff & ty
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-sync fdrcert verify-golden
+          uv run --no-sync python proofs/symbolic/verify_fdrcert_z3.py
+          uv run --no-sync python bench/run_all_suites.py --no-write
+          uv run --no-sync python -m pytest -v
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync ty check

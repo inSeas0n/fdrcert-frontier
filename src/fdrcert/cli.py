@@ -40,7 +40,7 @@ def _cmd_certify(args: argparse.Namespace) -> int:
 
 def _cmd_audit_local(args: argparse.Namespace) -> int:
     base = Path(args.connectome_dir) if args.connectome_dir else None
-    summary = run_all_channel1_audits(base)
+    summary = run_all_channel1_audits(base, fallback_synthetic=(base is None))
     print(json.dumps(summary, indent=2))
     return 0 if summary["all_zero_writes"] else 1
 

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ctypes
 import math
+import os
+import sys
 from collections.abc import Sequence
 from fractions import Fraction
 from pathlib import Path
@@ -34,7 +36,28 @@ from fdrcert.rat_q import harmonic_q, is_non_decreasing_q, zip_sub_q
 
 BackendKind = Literal["avx512", "scalar"]
 
-_DEFAULT_DLL_PATH = Path(__file__).resolve().parents[2] / "artifacts" / "fdrcert_avx512.dll"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _resolve_default_lib_path() -> Path:
+    env_override = os.environ.get("FDRCERT_NATIVE_LIB", "").strip()
+    if env_override:
+        return Path(env_override)
+    if sys.platform == "win32":
+        names = ("fdrcert_avx512.dll",)
+    elif sys.platform == "darwin":
+        names = ("libfdrcert_avx512.dylib", "libfdrcert_avx512.so")
+    else:
+        names = ("libfdrcert_avx512.so", "fdrcert_avx512.dll")
+    candidates: list[Path] = []
+    for base in (_REPO_ROOT / "artifacts" / "build", _REPO_ROOT / "artifacts"):
+        for name in names:
+            candidates.append(base / name)
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return candidates[0]
+
 
 _C_DOUBLE_P = ctypes.POINTER(ctypes.c_double)
 _C_INT32_P = ctypes.POINTER(ctypes.c_int32)
@@ -50,9 +73,12 @@ class FDRCertNativeBridge:
     """Typed ctypes interface to `fdrcert_avx512.dll`."""
 
     def __init__(self, dll_path: Path | str | None = None) -> None:
-        self.dll_path = Path(dll_path) if dll_path is not None else _DEFAULT_DLL_PATH
+        self.dll_path = Path(dll_path) if dll_path is not None else _resolve_default_lib_path()
         if not self.dll_path.is_file():
-            raise AVX512BridgeError(f"Native DLL not found: {self.dll_path}")
+            raise AVX512BridgeError(
+                f"Native library not found: {self.dll_path} "
+                "(build via c/build_native.ps1 on Windows or c/build_native.sh on Linux/macOS)"
+            )
         self._lib = ctypes.CDLL(str(self.dll_path))
         self._bind_signatures()
 

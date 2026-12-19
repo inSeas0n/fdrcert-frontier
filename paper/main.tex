@@ -1,0 +1,287 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\jdCategory{PROOF-CARRYING MULTIPLE TESTING \& ROBUST COMPOSITE CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 19, 2026}
+\jdRunningTitle{FDRCert: Exact Rational FDR, P-Carving Selection \& TV-Ball RIPr Certifier}
+\jdRepo{https://github.com/inSeas0n/fdrcert-frontier}{github.com/inSeas0n/fdrcert-frontier}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdVerify{199 Pos / 191 Pub Theorems $\cdot$ 5/5 Kernels $\cdot$ 10/10 Neg}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{50/50 4-Way Parity $\cdot$ 11.37$\times$ Zen 5 AVX-512F}
+\jdTitle{FDRCert: Proof-Carrying Weighted Benjamini--Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection, and TV-Ball RIPr Certification}
+
+\jdSummary{Modern adaptive evaluation, online screening, and robust hypothesis-testing pipelines silently violate nominal false-discovery guarantees across five algebraic cracks: uncalibrated two-branch fallback or over-budget learned weights in weighted Benjamini--Hochberg (\texttt{FD1}), compound $e$-budget breaches or unpeeled Bayesian FDR inflation in Sun--Cai local FDR screening (\texttt{FD2}), monotonicity leaks or unpenalized arbitrary-dependence harmonic denominators in ordered fallback procedures (\texttt{FD3}), uncarved post-selection ``file-drawer'' thresholding after randomized $p$-value screening (\texttt{FD4}), and non-normalized or non-KKT total-variation reverse information projections (\texttt{RIPr}) in composite robust testing (\texttt{FD5}). Here we present \textbf{FDRCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU), zero-float trusted-computing-base (\texttt{TCB}) certifier uniting all five finite-rational laws inside a seven-module \textbf{Pure-\texttt{Init} Lean~4.37.0} constructive tower (\textbf{199 positive / 191 public theorems}, \texttt{71} audited in \texttt{VerifyAxioms.lean}, \texttt{31} headline pins in \texttt{Challenge.lean}, axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$, \texttt{0} Mathlib, \texttt{0} \texttt{Classical.choice}, \texttt{0} \texttt{sorryAx}, \texttt{0} \texttt{native\_decide}) verified by \textbf{5/5} independent paranoid and Palomar proof kernels alongside \textbf{10/10} failing negative controls (\texttt{rc=1}). Cryptographic golden vectors (\textbf{50/50}, \texttt{SHA-256}-pinned) enforce bit-exact 4-way semantic parity across Lean~4.37.0, exact rational Python (\texttt{fractions.Fraction}), \textbf{30/30} \texttt{Z3} \texttt{QF\_LRA}/\texttt{QF\_NRA} proofs (\texttt{0} \texttt{z3.unknown}, \texttt{0.101~s}), and a zero-dependency zero-FMA \textbf{C11/\texttt{AVX-512F}} engine achieving \textbf{11.37$\times$} (\texttt{FD3} fallback), \textbf{4.57$\times$} (\texttt{FD1} wBH scan), \textbf{3.16$\times$} (\texttt{FD2} SL argmin), and \textbf{2.07$\times$} (\texttt{FD5} TV-RIPr dot) speedups at \textbf{0.0}-ULP raw \texttt{uint64} parity ($p < 0.0002$, 5,000-resample paired cluster bootstrap). Strictly read-only Channel-1 audits over live operational SQLite stores (\texttt{0} writes) certify exact rational bounds including a \textbf{5.26$\times$} \texttt{FD4} file-drawer threshold tightening ($\xi = 19/2000 = 0.0095$ vs.\ naive $0.05$ across \texttt{100} runs / \texttt{81} graveyard entries), while blocking \textbf{10/10} primary red-team attack classes (\texttt{16/16} total adversarial probes; \texttt{0} FN, \texttt{0} FP) and quarantining every continuous asymptotic bridge inside explicit \texttt{analytic\_bridge\_assumptions} receipt fields.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{assets/fig1_fdrcert_hybrid.pdf}
+\jdcaptiontwo{FDRCert five-pillar exact rational architecture, Channel-1 operational SQLite audits, and Zen~5 \texttt{AVX-512F} zero-FMA speedups.}{\textbf{a}, Constructive Pure-\texttt{Init} Lean~4.37.0 proof tower spanning calibrated Gaussian-regime weighted Benjamini--Hochberg (\texttt{FD1}), compound $e$-value and Sun--Cai subset-peeled screening (\texttt{FD2}), ordered sequential rejection-count and fallback procedures (\texttt{FD3}), randomized $p$-carving selection and Chebyshev splits (\texttt{FD4}), and exact clipped total-variation reverse information projection (\texttt{FD5}), locked by \textbf{50/50} 4-way golden parity (\texttt{0.0}-ULP) across Lean~4.37.0 (\texttt{5/5} kernels), exact rational Python, \texttt{Z3} (\texttt{30/30}), and zero-FMA C11/\texttt{AVX-512F}. \textbf{b}, Strictly read-only (\texttt{?mode=ro\&immutable=1}, \texttt{0} writes) Channel-1 SQLite audits: on \texttt{ledger.sqlite} (\texttt{100} runs, \texttt{81} graveyard entries), \texttt{FD4} tightens the nominal $5.00\%$ selection threshold \textbf{5.26$\times$} to $\xi = 19/2000 = 0.95\%$; on \texttt{aaeli\_state.sqlite} (\texttt{60} observations), \texttt{FD3} conserves exact fallback spend $1/20 = 5.00\%$ with zero leak; on \texttt{ev\_calibration.sqlite} (\texttt{65} predictions), \texttt{FD1} certifies the calibrated two-branch guard $q_0 = 1/19 \approx 5.26\%$. \textbf{c}, Quiescent Ryzen~7 9800X3D Zen~5 \texttt{AVX-512F} speedups over portable scalar C11 at \texttt{batch=10,000} (\texttt{0.0}-ULP bit-identical, 5,000-resample paired cluster bootstrap, $p < 0.0002$): \textbf{11.37$\times$} (\texttt{FD3} fallback), \textbf{4.57$\times$} (\texttt{FD1} wBH scan), \textbf{3.16$\times$} (\texttt{FD2} SL argmin), and \textbf{2.07$\times$} (\texttt{FD5} TV-RIPr dot).}
+\label{fig:hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Five Algebraic Cracks in Adaptive Multiple Testing}
+\label{sec:intro}
+% ============================================================================
+
+Classical Benjamini--Hochberg (BH)~\cite{benjamini1995controlling} and Benjamini--Yekutieli (BY)~\cite{benjamini2001control} false discovery rate (FDR) guarantees assume static, unscreened, point-null $p$-values. Contemporary scientific discovery harnesses, sequential A/B orchestration engines, and robust composite hypothesis tests have outgrown those assumptions along five distinct theoretical fronts: learned-weight Gaussian-regime certification for weighted BH~\cite{oh2026wbh}, compound $p$-value and local-FDR screening~\cite{zhu2026compound}, ordered sequential rejection-count and fallback procedures~\cite{grandhi2026ordered}, post-selection inference via randomized $p$-carving~\cite{perry2026pcarving}, and instance-optimal composite testing over total-variation (TV) neighborhoods via reverse information projection (\texttt{RIPr})~\cite{saha2026ripr,ramdas2023game}.
+
+Implementing these procedures in floating-point code without machine-checked algebraic invariants exposes five recurring failure modes across production statistical pipelines:
+
+\begin{enumerate}
+  \item \textbf{\texttt{FD1} (Uncalibrated Two-Branch wBH Fallback \& Weight/TV Drift):} Deploying a two-branch regime certifier that runs BH at level $q$ on the certified branch and falls back at an uncalibrated level $q_0 > q/(1-\alpha)$ violates the mixture risk identity $(1-\alpha) q_0 + \alpha \le q$~\cite{oh2026wbh}, while learned weights with $\sum_{i=1}^m w_i > m$ or unguarded Gaussian-approximation TV error silently inflate FDR.
+  \item \textbf{\texttt{FD2} (Compound $e$-Budget Breach \& Unpeeled BFDR Inflation):} In compound local-FDR screening~\cite{zhu2026compound}, accepting decision scores whose compound $e$-sum exceeds $m$ breaks the exact cumulative mass bound $\sum_i \mathbb{I}(p_i \le t) \le m t$, and failing to tighten Bayesian FDR via subset peeling ($r \ge 0$ confirmed nulls removed) leaves valid discoveries masked by inflated posterior-error estimates.
+  \item \textbf{\texttt{FD3} (Ordered Threshold Monotonicity Breach, Budget Leak \& Missing Harmonic Penalty):} In ordered sequential testing~\cite{grandhi2026ordered}, step thresholds $\alpha_i(r)$ must decrease in stream position $i$ and increase in accumulated rejections $r$; fallback reallocation must satisfy exact conservation $\sum \text{spent} + \text{remaining} = \alpha$, and arbitrary-dependence regimes require exact Benjamini--Yekutieli harmonic scaling $H_m = \sum_{k=1}^m 1/k$.
+  \item \textbf{\texttt{FD4} (Post-Selection File-Drawer Inflation):} Screening $N$ candidates down to $S$ survivors (selection fraction $b = S/N$) and testing survivors at nominal $\alpha$ ignores the discarded graveyard. Exact $p$-carving~\cite{perry2026pcarving} requires carving the conditional threshold to $\xi = b \alpha$ while conserving Fisher information ($I_1 + I_2 = I$) and satisfying the Chebyshev prefix/suffix dominance split.
+  \item \textbf{\texttt{FD5} (Non-KKT TV-Ball \texttt{RIPr} \& Supermartingale Drift):} Composite robust testing over a TV ball $\mathcal{B}_{\mathrm{TV}}(P_0, \varepsilon_0)$~\cite{saha2026ripr} requires exact clipped likelihood ratios $q_i^* = \mathrm{clip}(p_i, a p_{0,i}, b p_{0,i})$ with $\sum_i q_i^* = 1$, exact TV distance $\varepsilon_0$, composite null validity $\mathbb{E}_{Q}[E] \le 1$, and exact convex-mixture and supermartingale closure.
+\end{enumerate}
+
+Complementing our sibling study-design certifier \texttt{StatCert v1.0.0}~\cite{endres2026statcert} (blind-holdout linearity, Ville/e-LOND, Simon~1989, datamarking), \textbf{FDRCert} (\texttt{v1.0.0}) closes all five finite-rational multiple-testing and robust-inference cracks inside a single strictly CPU-only (\texttt{0~B} GPU) proof-carrying certifier. To prevent the autoformalization semantic-drift gap highlighted by Bastounis, Circelli, and Hansen~\cite{bastounis2026translation}, \texttt{FDRCert} locks every executable decision rule by \textbf{50/50 4-way bit-exact parity} across Pure-\texttt{Init} Lean~4.37.0, exact rational Python (\texttt{fractions.Fraction}), \texttt{Z3} \texttt{QF\_LRA}/\texttt{QF\_NRA}, and zero-FMA C11/\texttt{AVX-512F}, while strictly quarantining every continuous-measure or asymptotic theorem from Refs.~\cite{oh2026wbh,zhu2026compound,grandhi2026ordered,perry2026pcarving,saha2026ripr} inside mandatory \texttt{analytic\_bridge\_assumptions} receipt fields.
+
+% ============================================================================
+\section{Pure-\texttt{Init} Lean~4.37.0 Tower \& Five-Kernel Palomar Audit}
+\label{sec:lean}
+% ============================================================================
+
+Every constructive proof in \texttt{lean/FDRCert/} compiles directly on Lean~4.37.0 \texttt{Init}~\cite{demoura2021lean4} with \texttt{0} Mathlib imports, \texttt{0} \texttt{Classical.choice}, \texttt{0} \texttt{sorryAx}, \texttt{0} \texttt{native\_decide}, \texttt{0} \texttt{Lean.ofReduceBool}, \texttt{0} \texttt{Lean.trustCompiler}, \texttt{0} \texttt{bv\_decide}, and \texttt{0} \texttt{grind} under \texttt{-D warningAsError=true -D warn.sorry=true}. Table~\ref{tab:lean_tower} details the seven core modules totaling \textbf{199 positive theorems} (\textbf{191} public + \texttt{8} private), \textbf{71} audited in \texttt{lean/VerifyAxioms.lean} and \textbf{31} headline theorems pinned in \texttt{lean/Challenge.lean}.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\caption{Pure-\texttt{Init} Lean~4.37.0 Seven-Module Formalization Tower (\texttt{lean/VerifyAxioms.lean}, \texttt{formalization.yaml}). All \texttt{191} public (\texttt{199} total positive) theorems depend strictly on $\subseteq\{\texttt{propext}, \texttt{Quot.sound}\}$ with \texttt{0} Mathlib and \texttt{0} \texttt{Classical.choice}, passing \textbf{5/5} independent kernels in 2.73--2.74~s.}
+\label{tab:lean_tower}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcl@{}}
+\toprule
+\jdheadrow
+\textbf{Module (\texttt{lean/FDRCert/})} & \textbf{Pillar} & \textbf{Pub. (Tot.)} & \textbf{Key Constructive Theorems \& Refutation Witnesses} \\
+\midrule
+\texttt{RatQ.lean} & Core $\mathbb{Q}$ & 110 (112) & Exact \texttt{RatQ} field/order ring, decidable $\le$/$<$, \texttt{sumQ}, \texttt{dotQ}, \texttt{harmonicQ}, zero-denominator safety \\
+\texttt{FD1\_WeightedBHCert.lean} & \texttt{FD1} & 11 (11) & Two-branch calibration identity $q_0 = (q-\alpha)/(1-\alpha)$, weight sum $\sum w_i \le m$, TV margin, \texttt{BUG1a}/\texttt{BUG1b} \\
+\texttt{FD2\_CompoundSL.lean} & \texttt{FD2} & 8 (8) & Compound $e$-CDF bound $\sum \mathbb{I}(p_i \le t) \le mt$, complementary mass, SL slope optimality, subset-peeling BFDR \\
+\texttt{FD3\_OrderedFallback.lean} & \texttt{FD3} & 13 (14) & Proc.~1 threshold positivity/monotonicity ($i \uparrow \Rightarrow \alpha_i \downarrow$, $r \uparrow \Rightarrow \alpha_i \uparrow$), fallback conservation, BY $H_m$ \\
+\texttt{FD4\_PCarvingSelection.lean} & \texttt{FD4} & 11 (13) & Exact $p$-carving threshold $\xi = b\alpha \le \alpha$, Fisher info conservation $I_1 + I_2 = I$, Chebyshev split, \texttt{BUG4a}/\texttt{BUG4b} \\
+\texttt{FD5\_TVBallRIPr.lean} & \texttt{FD5} & 16 (19) & Clipped \texttt{RIPr} normalization $\sum q_i^* = 1$, exact TV distance $\varepsilon_0$, composite $e$-validity, supermartingale chain \\
+\texttt{Checkers.lean} & All & 22 (22) & Executable \texttt{verifyFD1a}--\texttt{verifyFD5b} boolean checkers + soundness theorems + \texttt{verifyFDRCertPipeline} \\
+\midrule
+\textbf{Total Audited Tower} & \textbf{\texttt{FD1}--\texttt{FD5}} & \textbf{191 (199)} & \textbf{71} \texttt{VerifyAxioms} $\cdot$ \textbf{31} \texttt{Challenge} (\texttt{24 [propext]}, \texttt{7 [propext, Quot.sound]}) $\cdot$ \textbf{10/10} neg (\texttt{rc=1}) $\cdot$ \textbf{5/5} kernels \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Core Constructive Theorems Across \texttt{FD1}--\texttt{FD5}}
+
+\paragraph{Exact Rational Core (\texttt{RatQ.lean}, 110 Public Theorems).}
+To eliminate floating-point rounding from the entire trusted computing base, \texttt{RatQ.lean} constructs canonical positive-denominator rationals \texttt{RatQ} directly over Lean~4 \texttt{Init} \texttt{Int}/\texttt{Nat} with decidable equality and strict/non-strict ordering, closed-form \texttt{sumQ}, \texttt{dotQ}, and exact rational harmonic series \texttt{harmonicQ}. Every downstream pillar compiles purely to integer cross-multiplication inequalities, guaranteeing identical verdicts in Lean, Python \texttt{fractions.Fraction}, and Z3 \texttt{QF\_LRA}/\texttt{QF\_NRA}.
+
+\paragraph{\texttt{FD1}: Two-Branch wBH Calibration \& Weight-Budget/TV Bounds.}
+\texttt{FD1\_\allowbreak Weighted\allowbreak BHCert.\allowbreak lean} formalizes the exact finite-rational core of Oh~\cite{oh2026wbh}. Theorem \texttt{fd1a\_\allowbreak calibration\_\allowbreak identity} proves that setting $q_0 = (q-\alpha)/(1-\alpha)$ for $0 \le \alpha < q < 1$ satisfies $(1-\alpha) q_0 + \alpha = q$ identically, while \texttt{fd1a\_\allowbreak certified\_\allowbreak two\_\allowbreak branch\_\allowbreak fdr} proves the two-branch mixture risk stays $\le q$ whenever certified-branch risk $\le q_0$ and fallback probability $\le \alpha$. For weighted BH step-up (\texttt{FD1b}), \texttt{fd1b\_\allowbreak self\_\allowbreak consistent\_\allowbreak weighted\_\allowbreak sum} enforces $\sum_{i=1}^m w_i \le m$ alongside \texttt{fd1b\_\allowbreak tv\_\allowbreak boundary\_\allowbreak margin} bounding Gaussian-approximation TV drift.
+
+\paragraph{\texttt{FD2}: Compound $e$-Budget \& Sun--Cai Subset Peeling.}
+\texttt{FD2\_\allowbreak CompoundSL.\allowbreak lean} encodes the finite algebraic invariants of Zhu, Barber, and Ignatiadis~\cite{zhu2026compound}. Theorems \texttt{fd2a\_\allowbreak compound\_\allowbreak e\_\allowbreak cdf\_\allowbreak sum\_\allowbreak le\_\allowbreak mt} and \texttt{fd2a\_\allowbreak complementary\_\allowbreak mass\_\allowbreak nonneg} prove that valid compound $e$-weights with $\sum_i e_i \le m$ bound cumulative rejection indicators and preserve non-negative slack. In \texttt{FD2b}, \texttt{fd2b\_\allowbreak sl\_\allowbreak slope\_\allowbreak optimality} certifies the linear threshold argmin rule for Sun--Cai local-FDR screening, while \texttt{fd2b\_\allowbreak subset\_\allowbreak peeling\_\allowbreak tightens} proves peeled Bayesian FDR never exceeds the unpeeled bound when $r$ confirmed nulls are removed.
+
+\paragraph{\texttt{FD3}: Ordered Rejection-Count Monotonicity, Fallback Conservation \& BY Harmonics.}
+\texttt{FD3\_\allowbreak Ordered\allowbreak Fallback.\allowbreak lean} formalizes the discrete decision laws of Grandhi et al.~\cite{grandhi2026ordered}. Theorems \texttt{fd3a\_\allowbreak proc1\_\allowbreak strict\_\allowbreak pos}, \texttt{fd3a\_\allowbreak proc1\_\allowbreak strict\_\allowbreak lt\_\allowbreak one}, \texttt{fd3a\_\allowbreak proc1\_\allowbreak decreases\_\allowbreak in\_\allowbreak pos}, and \texttt{fd3a\_\allowbreak proc1\_\allowbreak increases\_\allowbreak in\_\allowbreak rej} prove that Procedure~1 ordered thresholds lie strictly in $(0,1)$, decrease monotonically in index $i$, and increase monotonically in prior rejections $r$. In \texttt{FD3b}, \texttt{fd3b\_\allowbreak fallback\_\allowbreak mass\_\allowbreak conservation} proves exact alpha-budget conservation with zero leak across sequential reallocation, paired with \texttt{fd3b\_\allowbreak harmonic\_\allowbreak factor\_\allowbreak ge\_\allowbreak one} enforcing $H_m \ge 1$ under arbitrary dependence~\cite{benjamini2001control}.
+
+\paragraph{\texttt{FD4}: Exact $p$-Carving Selection \& Chebyshev Split.}
+\texttt{FD4\_\allowbreak PCarving\allowbreak Selection.\allowbreak lean} formalizes the exact rational carving algebra of Perry and Witten~\cite{perry2026pcarving}. Theorem \texttt{fd4a\_\allowbreak carving\_\allowbreak thresh\_\allowbreak bounds} proves $0 < \xi = b\alpha \le \alpha$ for selection fraction $b \in (0, 1]$, \texttt{fd4a\_\allowbreak fisher\_\allowbreak info\_\allowbreak conservation} certifies exact information conservation $I_1 + I_2 = I$ across randomized splitting, and \texttt{fd4b\_\allowbreak chebyshev\_\allowbreak split} plus \texttt{fd4b\_\allowbreak conditional\_\allowbreak type1\_\allowbreak le\_\allowbreak alpha} certify finite-bin prefix/suffix conditional Type-I control.
+
+\paragraph{\texttt{FD5}: Clipped TV-Ball \texttt{RIPr} KKT \& Supermartingale Closure.}
+\texttt{FD5\_\allowbreak TVBall\allowbreak RIPr.\allowbreak lean} formalizes the discrete TV-neighborhood \texttt{RIPr} characterization of Saha and Ramdas~\cite{saha2026ripr}. Theorems \texttt{fd5a\_\allowbreak ripr\_\allowbreak normalization}, \texttt{fd5a\_\allowbreak ripr\_\allowbreak tv\_\allowbreak distance\_\allowbreak eq\_\allowbreak eps0}, and \texttt{fd5a\_\allowbreak composite\_\allowbreak null\_\allowbreak e\_\allowbreak validity} prove that a clipped projection $q_i^* = \mathrm{clip}(p_i, a p_{0,i}, b p_{0,i})$ with $\sum_i q_i^* = 1$ and $\tfrac{1}{2}\sum_i |q_i^* - p_{0,i}| = \varepsilon_0$ yields a valid composite-null $e$-variable over the entire TV ball. In \texttt{FD5b}, \texttt{fd5b\_\allowbreak convex\_\allowbreak mixture\_\allowbreak closure} and \texttt{fd5b\_\allowbreak supermartingale\_\allowbreak chain} certify sequential convex-mixture and product supermartingale validity. Finally, \texttt{Checkers.lean} binds all ten executable checkers (\texttt{verifyFD1a}--\texttt{verifyFD5b}) to their constructive soundness theorems.
+
+\paragraph{Five-Kernel Palomar Audit \& Ten Failing Negative Controls.}
+All \texttt{31} headline theorems in \texttt{lean/Challenge.lean} (\texttt{24} \texttt{[propext]}, \texttt{7} \texttt{[propext, Quot.sound]}) carry strict \texttt{\#guard\_msgs} axiom pins (\texttt{comparator\_\allowbreak hash} = \texttt{78080f2c\allowbreak eebb766d\allowbreak 96fff012\allowbreak 9d5fd548\allowbreak 0a3cae9c\allowbreak f8fbdc8f\allowbreak 216eccee\allowbreak c663aeab}) and pass \textbf{5/5} independent kernels (\texttt{con-leche}, \texttt{con-ron}, \texttt{lean-kernel-challenge}, \texttt{leanchecker-paranoid}, \texttt{nanoda\_bin}) in 2.73--2.74~s (\texttt{palomar\_\allowbreak ready=true}). Ten adversarial negative-control files (\texttt{lean/neg/neg\_01.lean}--\texttt{neg\_10.lean}, two per pillar) attempting to prove false calibration, over-budget weights, breached compound $e$-sums, inverted fallback monotonicity, uncarved thresholds, or invalid TV projections all fail genuine Lean~4 kernel type-checking (\textbf{10/10}, \texttt{rc=1}).
+
+% ============================================================================
+\section{Four-Way Semantic Fidelity \& Zero-FMA AVX-512F Engine}
+\label{sec:parity}
+% ============================================================================
+
+Formal kernel theorems alone cannot rule out specification-to-implementation drift~\cite{bastounis2026translation}. Figure~\ref{fig:pipeline} illustrates \texttt{FDRCert}'s 4-way semantic-fidelity lock and 10-class fail-closed red-team boundary.
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\sffamily\footnotesize]
+  % Stage 1: Lean Golden Emitter
+  \draw[rounded corners=3pt,draw=GRBlue,fill=GRBlueSoft,line width=0.85pt]
+    (0.0,1.42) rectangle (3.65,3.30);
+  \node[align=center,text=GRInk] at (1.825,2.85) {\textbf{1. Pure-\texttt{Init} Lean 4.37.0}\\ \textbf{\texttt{EmitGoldenVectors.lean}}};
+  \node[align=center,text=GRSlate] at (1.825,1.98) {199 pos / 191 pub $\cdot$ 5/5 kernels\\Emits 50 golden vectors\\\texttt{SHA-256 = c520b4ea...}};
+
+  % Stage 2: Exact Python + Z3
+  \draw[rounded corners=3pt,draw=AGVioletInk,fill=AGVioletSoft,line width=0.85pt]
+    (4.35,1.42) rectangle (8.05,3.30);
+  \node[align=center,text=GRInk] at (6.20,2.85) {\textbf{2. Exact $\mathbb{Q}$ Python + \texttt{Z3}}\\ \textbf{\texttt{verify\_fdrcert\_z3.py}}};
+  \node[align=center,text=GRSlate] at (6.20,1.98) {30/30 Z3 (\texttt{QF\_LRA}/\texttt{QF\_NRA})\\Zero-float \texttt{Fraction} TCB\\0 \texttt{z3.unknown} (0.101 s)};
+
+  % Stage 3: C11 / AVX-512F Native
+  \draw[rounded corners=3pt,draw=GRGreen,fill=AGGreenSoft,line width=0.85pt]
+    (8.75,1.42) rectangle (12.45,3.30);
+  \node[align=center,text=GRInk] at (10.60,2.85) {\textbf{3. Zero-FMA \texttt{C11/AVX-512F}}\\ \textbf{\texttt{c/fdrcert\_avx512.c}}};
+  \node[align=center,text=GRSlate] at (10.60,1.98) {11.37$\times$ FD3 $\cdot$ 4.57$\times$ FD1\\3.16$\times$ FD2 $\cdot$ 2.07$\times$ FD5\\0.0-ULP raw \texttt{uint64} parity};
+
+  % Stage 4: Fail-Closed Red-Team Gate
+  \draw[rounded corners=3pt,draw=AGGoldInk,fill=AGGoldSoft,line width=0.90pt]
+    (13.15,1.42) rectangle (16.75,3.30);
+  \node[align=center,text=GRInk] at (14.95,2.85) {\textbf{4. Fail-Closed Red-Team}\\ \textbf{Cohort C (\texttt{ATK-01..10})}};
+  \node[align=center,text=GRSlate] at (14.95,1.98) {16/16 adversarial probes\\30/30 benign controls\\0 FN $\cdot$ 0 FP $\cdot$ Bridge tag};
+
+  % Connectors between top stages
+  \draw[<->,line width=0.95pt,color=GRBlueDeep] (3.65,2.36) -- (4.35,2.36);
+  \draw[<->,line width=0.95pt,color=AGVioletInk] (8.05,2.36) -- (8.75,2.36);
+  \draw[->,line width=0.95pt,color=GRGreen] (12.45,2.36) -- (13.15,2.36);
+
+  % Golden Parity Bus
+  \draw[rounded corners=2.5pt,draw=GRBlueDeep,fill=GRPill,line width=0.7pt]
+    (0.0,0.34) rectangle (12.45,1.16);
+  \node[align=center,text=GRInk,font=\sffamily\scriptsize] at (6.225,0.75)
+    {\textbf{4-Way Golden Parity Bus (\texttt{50/50} Lean $\leftrightarrow$ Python $\mathbb{Q}$ $\leftrightarrow$ \texttt{Z3} $\leftrightarrow$ C11/\texttt{AVX-512F}, \texttt{0} Mismatches)}\\ \texttt{10} FD1 (a/b) $\cdot$ \texttt{10} FD2 (a/b) $\cdot$ \texttt{10} FD3 (a/b) $\cdot$ \texttt{10} FD4 (a/b) $\cdot$ \texttt{10} FD5 (a/b)};
+  \draw[->,dashed,line width=0.75pt,color=GRSlate] (1.825,1.42) -- (1.825,1.16);
+  \draw[->,dashed,line width=0.75pt,color=GRSlate] (6.20,1.42) -- (6.20,1.16);
+  \draw[->,dashed,line width=0.75pt,color=GRSlate] (10.60,1.42) -- (10.60,1.16);
+
+  % Attack Strip under Stage 4
+  \draw[rounded corners=2.5pt,draw=AGGoldInk,fill=GRPill,line width=0.7pt]
+    (13.15,0.34) rectangle (16.75,1.16);
+  \node[align=center,text=GRSlate,font=\sffamily\scriptsize] at (14.95,0.75)
+    {\texttt{ATK-01..10} + 6 Seam Probes\\ \textbf{100\% Blocked Fail-Closed}};
+  \draw[->,dashed,line width=0.75pt,color=AGGoldInk] (14.95,1.42) -- (14.95,1.16);
+
+  % Bottom Epistemic Wall Bar
+  \draw[rounded corners=2pt,draw=GRBorder,fill=GRBlueSoft,line width=0.55pt]
+    (0.0,-0.34) rectangle (16.75,0.16);
+  \node[align=center,text=GRSlate,font=\sffamily\scriptsize] at (8.375,-0.09)
+    {\textbf{Epistemic Walls:} Strictly \texttt{0~B} GPU (\texttt{CUDA\_VISIBLE\_DEVICES=-1}) \textperiodcentered\ Zero-Float TCB \textperiodcentered\ \texttt{analytic\_bridge\_assumptions} Quarantine \textperiodcentered\ \texttt{0} Channel-1 Writes};
+\end{tikzpicture}}
+\caption{Four-way semantic-fidelity lock and fail-closed red-team pipeline of \texttt{FDRCert v1.0.0}. Pure-\texttt{Init} Lean~4.37.0 (\texttt{EmitGoldenVectors.lean}) emits \texttt{50} \texttt{SHA-256}-pinned golden vectors (\texttt{5} per sub-pillar) cross-verified identically against exact rational Python, \texttt{30/30} \texttt{Z3} checks, and both \texttt{AVX-512F} and scalar C11 paths before reaching the 10-class fail-closed red-team gate.}
+\label{fig:pipeline}
+\end{figure*}
+
+\paragraph{Cryptographic Golden-Vector Lock (\texttt{50/50}, \texttt{0} Drift).}
+Running \texttt{EmitGoldenVectors.lean} inside Lean~4.37.0 deterministically emits \texttt{artifacts/golden\_vectors.json} pinned to \texttt{SHA-256 = c520b4ea\allowbreak 62013f55\allowbreak 122a6053\allowbreak 79399e51\allowbreak 713976c1\allowbreak b7b65703\allowbreak f67e69f1\allowbreak 6c76d5b0} across \texttt{50} positive, boundary, and bug-witness vectors (exact \texttt{5} vectors per sub-pillar \texttt{FD1a}--\texttt{FD5b}). Executing \texttt{fdrcert verify-golden} verifies \textbf{50/50} exact agreement across Lean~4.37.0, exact \texttt{fractions.Fraction} Python, \texttt{Z3}, and zero-FMA C11/\texttt{AVX-512F} (\texttt{four\_way\_mismatches = 0}).
+
+\paragraph{Independent \texttt{Z3} \texttt{QF\_LRA}/\texttt{QF\_NRA} Suite (\texttt{30/30}, \texttt{0} \texttt{unknown}).}
+The symbolic verifier \texttt{proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak fdrcert\_\allowbreak z3.py} encodes all ten sub-pillars in \texttt{Z3}~\cite{demoura2008z3} using three orthogonal checks per sub-pillar: a \texttt{SAT} anti-vacuity model, an \texttt{UNSAT} negated soundness obligation, and a \texttt{SAT} adversarial bug witness (\texttt{30} checks total). For \texttt{FD5a}, alias-eliminated KKT complementarity encodes piecewise clipping inside decidable \texttt{QF\_NRA} without existential quantifiers. All \textbf{30/30} checks pass in \texttt{0.101~s} with \textbf{0} \texttt{z3.unknown} results; any solver timeout or \texttt{unknown} raises \texttt{SOLVER\_ZERO\_TRUST\_VETO} fail-closed.
+
+\paragraph{Zero-Dependency Zero-FMA C11/\texttt{AVX-512F} Engine.}
+The native library \texttt{c/\allowbreak fdrcert\_\allowbreak avx512.c} accelerates four batched inner loops---weighted BH step-up scans (\texttt{FD1}), Sun--Cai argmin sweeps (\texttt{FD2}), ordered fallback/harmonic passes (\texttt{FD3}), and clipped TV-ball inner products (\texttt{FD5})---using 512-bit \texttt{AVX-512F} intrinsics alongside a portable scalar C11 \texttt{\#else} fallback compiled strictly with zero FMA contraction (\texttt{/fp:precise} on MSVC, \texttt{-ffp-contract=off} on GCC/Clang). Crucially, the SIMD engine serves strictly as a candidate-search/screening accelerator: every accepted decision is independently re-certified by the zero-float exact rational \texttt{RatQ} verifier, while raw \texttt{uint64} bit-pattern comparison confirms \textbf{0.0}-ULP identity between \texttt{AVX-512F} and scalar C11.
+
+\paragraph{Drop-In Shims \& Analytic-Bridge Quarantine.}
+The shim layer (\texttt{src/fdrcert/shims.py}) provides drop-in certification wrappers rejecting raw Python floats at the TCB boundary (\texttt{SOLVER\_ZERO\_TRUST\_VETO}), guarding against IEEE-754 \texttt{NaN}/\texttt{Inf} and $2^{53}-1$ integer cliffs (\texttt{SCHEMA\_OR\_INTEGRITY\_FAIL}), and attaching tamper-evident \texttt{SHA-256} receipt seals (\texttt{receipt\_sha256}). Every receipt lists both its \texttt{kernel\_certified\_theorems} and its quarantined \texttt{analytic\_bridge\_assumptions}, preventing any finite algebraic proof from being misconstrued as a Lean formalization of continuous Gaussian PRDS or Lebesgue-measure convergence.
+
+% ============================================================================
+\section{Cohorts A, B \& C: Sealed CPU \& Channel-1 Audits}
+\label{sec:bench}
+% ============================================================================
+
+All benchmarks and operational audits execute strictly on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES=-1}, \texttt{0~B} GPU) via \texttt{bench/\allowbreak run\_\allowbreak all\_\allowbreak suites.py} and are sealed in \texttt{artifacts/\allowbreak benchmark\_\allowbreak summary.json}.
+
+\subsection{Cohort~A: Synthetic Workloads \& Four-Way Golden Parity}
+
+Cohort~A executes \texttt{30/30} structured benign workloads across \texttt{FD1}--\texttt{FD5} alongside \textbf{50/50} cryptographic golden-vector checks (\texttt{golden\_\allowbreak sha256\_\allowbreak match = true}, \texttt{four\_way\_mismatches = 0}). Every benign control passes all exact rational predicates, receipt seal checks, and zero-float TCB guards.
+
+\subsection{Cohort~B: Zen~5 AVX-512F Benchmarks \& Channel-1 Read-Only Audits}
+
+Table~\ref{tab:cohortb} summarizes quiescent Ryzen~7 9800X3D Zen~5 \texttt{AVX-512F} timings (\texttt{batch = 10,000}, \texttt{24} paired timing clusters, \texttt{5,000}-resample clustered paired bootstrap, \texttt{0.0}-ULP raw \texttt{uint64} parity across every kernel) together with strictly read-only Channel-1 operational SQLite audits.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.10}
+\caption{Cohort~B Quiescent Ryzen~7 9800X3D Zen~5 \texttt{AVX-512F} Benchmarks (\texttt{batch=10,000}, \texttt{n\_boot=5,000}, \texttt{0.0}-ULP, \texttt{0~B} GPU) and Strictly Read-Only Channel-1 Operational SQLite Audits (\texttt{artifacts/benchmark\_summary.json}).}
+\label{tab:cohortb}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\jdheadrow
+\textbf{Workload / Channel-1 Anchor} & \textbf{Scope / Records} & \textbf{\texttt{AVX-512F}} & \textbf{C11 Scalar} & \textbf{Speedup (95\% CI)} & \textbf{Exact Certified Quantity} & \textbf{Parity / Writes} \\
+\midrule
+\texttt{fd1\_wbh\_stepup} & Batch $10{,}000$ wBH scans & \textbf{0.0790~ms} & 0.3614~ms & \textbf{4.574$\times$} \texttt{[4.548, 4.681]} & $p < 0.0002$ (24 cl.) & \texttt{0.0}-ULP \texttt{uint64} \\
+\texttt{fd2\_sl\_argmin} & Batch $10{,}000$ SL sweeps & \textbf{0.1614~ms} & 0.5105~ms & \textbf{3.164$\times$} \texttt{[2.999, 3.382]} & $p < 0.0002$ (24 cl.) & \texttt{0.0}-ULP \texttt{uint64} \\
+\texttt{fd3\_fallback\_harmonic} & Batch $10{,}000$ fallback & \textbf{0.1595~ms} & 1.8140~ms & \textbf{11.370$\times$} \texttt{[11.057, 11.789]} & $p < 0.0002$ (24 cl.) & \texttt{0.0}-ULP \texttt{uint64} \\
+\texttt{fd5\_tv\_ripr\_dot} & Batch $10{,}000$ TV-RIPr & \textbf{0.0671~ms} & 0.1389~ms & \textbf{2.072$\times$} \texttt{[2.043, 2.096]} & $p < 0.0002$ (24 cl.) & \texttt{0.0}-ULP \texttt{uint64} \\
+\midrule
+\texttt{ev\_calibration.sqlite} & 65 rows (62 res, 54 win) & \multicolumn{3}{c}{\texttt{FD1}: $q_0 = 1/19$, risk $799/15200 \le 1/10$, $\sum w = 65$} & \texttt{FD2}: peeled BFDR $19/90 < 1$ & \texttt{?mode=ro}, \texttt{0} writes \\
+\texttt{aaeli\_state.sqlite} & 60 obs, 11 audits (1 sess.) & \multicolumn{3}{c}{\texttt{FD3}: step-59 $11/1009$, spent $1/20$ (0 leak), $H_{60}$} & \texttt{FD5}: $\varepsilon_0 = 97/1386$, $[840/937, 546/449]$ & \texttt{?mode=ro}, \texttt{0} writes \\
+\texttt{ledger.sqlite} & 100 runs, 81 graveyard & \multicolumn{3}{c}{\texttt{FD4}: $b = 19/100$, $\xi = 19/2000 = 0.0095$, $I_1 = I_2 = 50$} & \textbf{5.263$\times$} carve ($100/19$) vs.\ $0.05$ & \texttt{?mode=ro}, \texttt{0} writes \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Each operational audit opens local Connectome SQLite telemetry strictly via URI \texttt{?mode=ro\&immutable=1} (\texttt{all\_zero\_writes = true}; deterministic synthetic fixtures provide exact portable CI parity when local stores are absent):
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+  \item \textbf{\texttt{ev\_calibration.sqlite} (\texttt{FD1}/\texttt{FD2}):} Across \texttt{65} calibration predictions (\texttt{62} resolved, \texttt{54} successes across \texttt{harness2\_plan: 39}, \texttt{radar: 19}, \texttt{reflex\_ab: 7}), \texttt{FD1} certifies two-branch fallback $q_0 = 1/19$ ($\approx 5.26\%$), mixture risk $799/15200 \le 1/10$, weight budget $65/1 = m$, and TV bound $7/100$; \texttt{FD2} certifies compound $e$-sum $61/1 \le 65$ and subset-peeled BFDR $19/90 \approx 0.2111 < 1$.
+  \item \textbf{\texttt{aaeli\_state.sqlite} (\texttt{FD3}/\texttt{FD5}):} Across \texttt{60} sequential observations and \texttt{11} audits (\texttt{session = aaeli\_ev\_91d07ac1c3}), \texttt{FD3} certifies step-59 threshold $11/1009$, exact fallback conservation $1/20$ (\texttt{0} leak), and exact rational $H_{60} \approx 4.6799$; \texttt{FD5} certifies clipped TV-ball \texttt{RIPr} ($\varepsilon_0 = 97/1386$, $a = 840/937$, $b = 546/449$), mixture $e$-value $832017/841426 \le 1$, and terminal supermartingale $361/400 \le 1$.
+  \item \textbf{\texttt{ledger.sqlite} (\texttt{FD4}):} Across \texttt{100} logged research runs and \texttt{81} graveyard entries (\texttt{19} survivors: \texttt{14} \texttt{HOLD}, \texttt{14} \texttt{RECORD}, \texttt{5} \texttt{LIVE}, \texttt{43} \texttt{KILLED\_SETTLED}, \texttt{17} \texttt{KILLED}, \texttt{7} \texttt{KILLED\_MIRAGE}), naive post-selection thresholding at $\alpha = 0.05$ ignores $81\%$ discarded trials. \texttt{FD4} carves the exact selection fraction $b = 19/100$ into conditional threshold $\xi = 19/2000 = 0.0095$ (an exact $100/19 \approx \mathbf{5.263\times}$ tightening) with Fisher information split $I_1 = I_2 = 50$ and Chebyshev gap $181/4000$.
+\end{itemize}
+
+\subsection{Cohort~C: Ten-Class Fail-Closed Red-Team Matrix}
+
+Cohort~C attacks every pillar invariant, solver boundary, float-rejection shim, and cryptographic receipt seal with \texttt{10} primary attack classes (\texttt{ATK-01}--\texttt{ATK-10}) plus \texttt{6} secondary seam probes (\texttt{ATK-09b/c}, \texttt{ATK-10b/c/d/e}) alongside \texttt{30} benign controls. Table~\ref{tab:redteam} confirms \textbf{16/16} adversarial blocks with \textbf{0} false negatives and \textbf{0} false positives.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~C Adversarial Red-Team Matrix (\texttt{10/10} Primary Attack Classes + \texttt{6} Secondary Seam Probes = \texttt{16/16} Blocked; \texttt{30/30} Benign Controls Passed; \texttt{0} FN, \texttt{0} FP; \texttt{artifacts/benchmark\_summary.json}).}
+\label{tab:redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+\jdheadrow
+\textbf{ID} & \textbf{Adversarial Exploit Vector} & \textbf{Deterministic Fail-Closed Error Code} & \textbf{Outcome} \\
+\midrule
+\texttt{ATK-01} & Uncalibrated two-branch fallback ($q_0 > (q-\alpha)/(1-\alpha)$) & \texttt{FD1A\_UNCALIBRATED\_FALLBACK} & \textbf{Blocked} \\
+\texttt{ATK-02} & Inflated learned weight budget ($\sum w_i > m$) or TV drift breach & \texttt{FD1B\_WEIGHT\_BUDGET\_OR\_TV\_FAIL} & \textbf{Blocked} \\
+\texttt{ATK-03} & Compound $e$-budget breach ($\sum e_i > m$) & \texttt{FD2A\_COMPOUND\_E\_BUDGET\_BREACH} & \textbf{Blocked} \\
+\texttt{ATK-04} & Unpeeled Sun--Cai BFDR inflation / suboptimal SL slope & \texttt{FD2B\_SL\_OR\_BFDR\_INFLATION} & \textbf{Blocked} \\
+\texttt{ATK-05} & Non-monotone ordered sequential threshold breach & \texttt{FD3A\_ORDERED\_THRESHOLD\_BREACH} & \textbf{Blocked} \\
+\texttt{ATK-06} & Fallback budget leak ($\text{spent} + \text{rem} \neq \alpha$) or missing $H_m$ & \texttt{FD3B\_FALLBACK\_LEAK\_OR\_HARMONIC\_FAIL} & \textbf{Blocked} \\
+\texttt{ATK-07} & Uncarved file-drawer threshold ($\xi > b\alpha$) or Chebyshev violation & \texttt{FD4\_PCARVING\_OR\_CHEBYSHEV\_FAIL} & \textbf{Blocked} \\
+\texttt{ATK-08} & Non-normalized / non-KKT clipped TV-ball \texttt{RIPr} projection & \texttt{FD5\_TV\_RIPR\_KKT\_FAIL} & \textbf{Blocked} \\
+\texttt{ATK-09} & Solver \texttt{z3.unknown}, raw Python \texttt{float} shim (\texttt{09b}), unmarked bridge (\texttt{09c}) & \texttt{SOLVER\_ZERO\_TRUST\_VETO} & \textbf{Blocked (3/3)} \\
+\texttt{ATK-10} & Zero denom (\texttt{10b}), $2^{53}-1$ int cliff (\texttt{10c}), unknown key (\texttt{10d}), \texttt{SHA-256} tamper (\texttt{10e}) & \texttt{SCHEMA\_OR\_INTEGRITY\_FAIL} & \textbf{Blocked (5/5)} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{jdcallout}{Scope Boundaries \& Honest Limitations}
+\begin{enumerate}[itemsep=0.8pt,topsep=0.5pt,parsep=0pt]
+  \item \textbf{Finite Rational Core vs.\ Continuous Analytic Bridges:} Pure-\texttt{Init} Lean~4.37.0 proves all finite rational algebraic inequalities, decision rules, conservation identities, and KKT projection checks across \texttt{FD1}--\texttt{FD5} without Mathlib measure theory. Continuous-measure Gaussian PRDS certification~\cite{oh2026wbh}, Lebesgue density-compound expectations~\cite{zhu2026compound}, continuous history-based PLTDN induction~\cite{grandhi2026ordered}, asymptotic $p$-thinning convergence~\cite{perry2026pcarving}, and asymptotic KL growth-rate optimality~\cite{saha2026ripr} are explicitly quarantined inside every receipt's \texttt{analytic\_bridge\_assumptions} list rather than claimed as kernel-proved.
+  \item \textbf{Zero-Float TCB Boundary:} The C11/\texttt{AVX-512F} library accelerates batched screening sweeps at \texttt{0.0}-ULP parity against scalar C11, but never mints standalone certificates; every final acceptance decision passes through exact \texttt{RatQ}/\texttt{Fraction} arithmetic.
+  \item \textbf{Single-Node Zen~5 Speedups:} Reported 2.07--11.37$\times$ speedups reflect quiescent single-node Ryzen~7 9800X3D (\texttt{AVX-512F}) runs; non-\texttt{AVX-512F} hosts compile and verify automatically on the bit-identical zero-FMA scalar C11 fallback.
+  \item \textbf{Constructive Axiom Footprint:} Across all \texttt{31} headline \texttt{Challenge.lean} theorems, \texttt{24} depend strictly on \texttt{[propext]} and \texttt{7} on \texttt{[propext, Quot.sound]}; \texttt{Classical.choice}, \texttt{sorryAx}, and \texttt{native\_decide} are strictly absent across the entire tower.
+\end{enumerate}
+\end{jdcallout}
+\end{minipage}
+
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{Strictly CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES=-1}, \texttt{0~B} GPU, Ollama \texttt{size\_vram=0}); Ryzen~7 9800X3D Zen~5 (\texttt{AVX-512F}); sequential \texttt{concurrency=1} verification.}
+  \jdreportrow{Lean~4.37.0 Tower}{\texttt{199} positive / \texttt{191} public Pure-\texttt{Init} theorems (\texttt{71} in \texttt{VerifyAxioms.lean}, \texttt{31} in \texttt{Challenge.lean}: \texttt{24} \texttt{[propext]}, \texttt{7} \texttt{[propext, Quot.sound]}; \texttt{0} Mathlib, \texttt{0} \texttt{Classical.choice}, \texttt{0} \texttt{sorryAx}); \texttt{5/5} kernels (2.73--2.74~s); \texttt{10/10} neg controls (\texttt{rc=1}).}
+  \jdreportrow{4-Way Parity \& SMT}{\texttt{50/50} Lean $\leftrightarrow$ Python $\mathbb{Q}$ $\leftrightarrow$ \texttt{Z3} $\leftrightarrow$ C11/\texttt{AVX-512F} (\texttt{0} mismatches, \texttt{SHA-256} locked); \texttt{30/30} \texttt{Z3} \texttt{QF\_LRA}/\texttt{QF\_NRA} (\texttt{0} \texttt{z3.unknown}, \texttt{0.101~s}).}
+  \jdreportrow{Benchmarks \& Security}{\texttt{11.37$\times$} \texttt{FD3}, \texttt{4.57$\times$} \texttt{FD1}, \texttt{3.16$\times$} \texttt{FD2}, \texttt{2.07$\times$} \texttt{FD5} (\texttt{0.0}-ULP, \texttt{n\_boot=5,000}, $p<0.0002$); \texttt{5.26$\times$} \texttt{FD4} file-drawer carve (\texttt{0} writes); \texttt{16/16} red-team blocked (\texttt{0} FN, \texttt{0} FP).}
+\end{jdreportingcard}
+
+\natavail{Reproducibility}{{\sloppy All Pure-\texttt{Init} Lean~4.37.0 proofs, golden vectors, \texttt{30/30} \texttt{Z3} checks, zero-FMA C11/\texttt{AVX-512F} builds, benchmarks, and red-team gates reproduce on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES=-1}, \texttt{concurrency=1}) via \texttt{sha256sum -c SHA256SUMS.txt}, \texttt{lake -d lean build}, \texttt{VerifyAxioms.lean}, \texttt{Challenge.lean}, \texttt{EmitGoldenVectors.lean}, \texttt{c/build\_native.sh} (or \texttt{.ps1}), \texttt{uv sync --locked --extra dev}, \texttt{verify\_fdrcert\_z3.py}, \texttt{fdrcert verify-golden}, \texttt{run\_all\_suites.py --no-write}, \texttt{pytest -v}, \texttt{ruff check .}, and \texttt{ty check}.}}
+
+\natavail{Code, proof, and data availability}{Source code, Pure-\texttt{Init} Lean~4.37.0 proofs, 5-kernel Palomar comparator metadata, cryptographic golden vectors, and sealed benchmark summaries are archived at \url{https://github.com/inSeas0n/fdrcert-frontier}. Code (\texttt{src/}, \texttt{c/}, \texttt{bench/}, \texttt{tests/}, \texttt{proofs/}) is licensed under MIT (\texttt{LICENSE}); formal Lean~4.37.0 proofs, golden vectors, and sealed artifacts under CC0-1.0 (\texttt{LICENSE-DATA-CC0}); and this technical report and vector figures (\texttt{paper/}) under CC-BY-4.0 (\texttt{LICENSE-DOCS-CC-BY-4.0}).}
+
+\natavail{AI assistance and affiliation disclaimer}{Author Jordan~D.\ Endres used Gemini~4 Neon~xHigh for drafting, refactoring, and verification automation; all \texttt{199} positive Lean~4.37.0 theorems, \texttt{5/5} independent kernel audits, \texttt{10/10} failing negative controls, \texttt{30/30} \texttt{Z3} symbolic checks, zero-FMA C11/\texttt{AVX-512F} kernels, \texttt{50/50} 4-way golden checks, and sealed benchmark artifacts were independently machine-checked. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\setlength{\bibsep}{1.1pt plus 0.3pt}
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\balance
+\end{document}

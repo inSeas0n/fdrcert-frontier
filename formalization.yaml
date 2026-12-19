@@ -6,7 +6,7 @@ project:
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) formalization proving all five
     theorem families of FDRCert (FD1-FD5; 31 curated headline theorems in lean/Challenge.lean,
-    72 audited theorems in lean/VerifyAxioms.lean, 191 public constructive theorems across 7 Pure-Init
+    71 audited theorems in lean/VerifyAxioms.lean, 191 public constructive theorems across 7 Pure-Init
     proof modules: RatQ, FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback,
     FD4_PCarvingSelection, FD5_TVBallRIPr, Checkers): cleared-denominator exact rational arithmetic
     and finite weighted-sum/harmonic algebra (RatQ); certified two-branch weighted Benjamini-Hochberg
@@ -95,7 +95,7 @@ status:
     Covers 11 positive Pure-Init Lean 4.37.0 files in lean/ (7 core proof modules: RatQ,
     FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback, FD4_PCarvingSelection, FD5_TVBallRIPr,
     Checkers; plus FDRCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and
-    EmitGoldenVectors.lean; 191 public constructive theorems across modules, 72 audited in
+    EmitGoldenVectors.lean; 191 public constructive theorems across modules, 71 audited in
     VerifyAxioms.lean, 0 sorry, 0 Mathlib, 0 Classical.choice) and 10 failing negative controls
     (lean/neg/neg_01..10). The minimal-import lean/Challenge.lean audits 31 curated headline
     theorems across FD1-FD5 strictly within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx,
