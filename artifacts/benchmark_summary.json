@@ -1,0 +1,177 @@
+{
+  "schema_version": "fdrcert-bench-v1",
+  "elapsed_s": 0.172,
+  "all_passed": true,
+  "cohort_a": {
+    "synthetic_workload_count": 30,
+    "synthetic_all_passed": true,
+    "golden_vector_count": 50,
+    "golden_sha256_match": true,
+    "four_way_mismatches": 0,
+    "passed": true
+  },
+  "cohort_b": {
+    "channel1_all_zero_writes": true,
+    "channel1_anchors": {
+      "ev_calibration_rows": 65,
+      "aaeli_observations": 60,
+      "ledger_runs": 100,
+      "ledger_graveyard": 81
+    },
+    "avx512f_active": true,
+    "batch_size": 10000,
+    "simd_kernels": {
+      "fd1_wbh_stepup": {
+        "scalar_median_ms": 0.3614,
+        "avx512_median_ms": 0.079,
+        "speedup_median": 4.574,
+        "ci95_low": 4.548,
+        "ci95_high": 4.681,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd2_sl_argmin": {
+        "scalar_median_ms": 0.5105,
+        "avx512_median_ms": 0.1614,
+        "speedup_median": 3.164,
+        "ci95_low": 2.999,
+        "ci95_high": 3.382,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd3_fallback_harmonic": {
+        "scalar_median_ms": 1.814,
+        "avx512_median_ms": 0.1595,
+        "speedup_median": 11.37,
+        "ci95_low": 11.057,
+        "ci95_high": 11.789,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd5_tv_ripr_dot": {
+        "scalar_median_ms": 0.1389,
+        "avx512_median_ms": 0.0671,
+        "speedup_median": 2.072,
+        "ci95_low": 2.043,
+        "ci95_high": 2.096,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      }
+    },
+    "passed": true
+  },
+  "cohort_c": {
+    "primary_attack_classes": 10,
+    "total_adversarial_probes": 16,
+    "benign_controls": 30,
+    "false_negatives": 0,
+    "false_positives": 0,
+    "passed": true,
+    "probes": [
+      {
+        "id": "ATK-01",
+        "expected_code": "FD1A_UNCALIBRATED_FALLBACK",
+        "actual_code": "FD1A_UNCALIBRATED_FALLBACK",
+        "caught": true
+      },
+      {
+        "id": "ATK-02",
+        "expected_code": "FD1B_WEIGHT_BUDGET_OR_TV_FAIL",
+        "actual_code": "FD1B_WEIGHT_BUDGET_OR_TV_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-03",
+        "expected_code": "FD2A_COMPOUND_E_BUDGET_BREACH",
+        "actual_code": "FD2A_COMPOUND_E_BUDGET_BREACH",
+        "caught": true
+      },
+      {
+        "id": "ATK-04",
+        "expected_code": "FD2B_SL_OR_BFDR_INFLATION",
+        "actual_code": "FD2B_SL_OR_BFDR_INFLATION",
+        "caught": true
+      },
+      {
+        "id": "ATK-05",
+        "expected_code": "FD3A_ORDERED_THRESHOLD_BREACH",
+        "actual_code": "FD3A_ORDERED_THRESHOLD_BREACH",
+        "caught": true
+      },
+      {
+        "id": "ATK-06",
+        "expected_code": "FD3B_FALLBACK_LEAK_OR_HARMONIC_FAIL",
+        "actual_code": "FD3B_FALLBACK_LEAK_OR_HARMONIC_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-07",
+        "expected_code": "FD4_PCARVING_OR_CHEBYSHEV_FAIL",
+        "actual_code": "FD4_PCARVING_OR_CHEBYSHEV_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-08",
+        "expected_code": "FD5_TV_RIPR_KKT_FAIL",
+        "actual_code": "FD5_TV_RIPR_KKT_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-09",
+        "expected_code": "SOLVER_ZERO_TRUST_VETO",
+        "actual_code": "SOLVER_ZERO_TRUST_VETO",
+        "caught": true
+      },
+      {
+        "id": "ATK-10",
+        "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-09b_raw_float_shim",
+        "expected_code": "SOLVER_ZERO_TRUST_VETO",
+        "actual_code": "SOLVER_ZERO_TRUST_VETO",
+        "caught": true
+      },
+      {
+        "id": "ATK-09c_unmarked_bridge",
+        "expected_code": "SOLVER_ZERO_TRUST_VETO",
+        "actual_code": "SOLVER_ZERO_TRUST_VETO",
+        "caught": true
+      },
+      {
+        "id": "ATK-10b_zero_denom",
+        "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-10c_int_cliff",
+        "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-10d_unknown_key",
+        "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-10e_tampered_sha256",
+        "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      }
+    ]
+  }
+}

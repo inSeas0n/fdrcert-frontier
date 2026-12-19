@@ -1,0 +1,266 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "FDRCert: Proof-Carrying Certified Weighted Benjamini–Hochberg, Compound-p Support-Line Local FDR, Ordered Sequential Fallback Procedures, Post-Selection p-Carving & TV-Ball Composite-Null RIPr Oracles"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) formalization proving all five
+    theorem families of FDRCert (FD1-FD5; 31 curated headline theorems in lean/Challenge.lean,
+    72 audited theorems in lean/VerifyAxioms.lean, 191 public constructive theorems across 7 Pure-Init
+    proof modules: RatQ, FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback,
+    FD4_PCarvingSelection, FD5_TVBallRIPr, Checkers): cleared-denominator exact rational arithmetic
+    and finite weighted-sum/harmonic algebra (RatQ); certified two-branch weighted Benjamini-Hochberg
+    calibrated fallback q^circ = (q - beta)/(1 - beta), admissible weight budgets, self-consistent
+    step-up sums, and TV-Lipschitz boundary margins (FD1a-FD1b); density-compound e-value null CDF
+    budgets, Support-Line (SL) discrete local-FDR slope optimality, subset-peeling bFDR tightening,
+    and finite-sample Prop. 3.3 inflation (FD2a-FD2b); Procedure 1 ordered rejection-count threshold
+    strict (0, 1) bounds and (i, r) monotonicity, exact recursive fallback alpha-mass conservation,
+    and arbitrary-dependence harmonic shrinkage c_i >= 1 (FD3a-FD3b); exact eps = 1/2 p-carving
+    file-drawer/winner's-curse thresholds max(b*alpha, alpha^2), additive Fisher-information split
+    conservation, and discrete Chebyshev conditional dominance for non-decreasing null densities
+    (FD4a-FD4b); and finite-alphabet TV-ball composite-null RIPr normalization, exact TV boundary
+    distance D_TV(R_U, P) = eps_0, alias-eliminated KKT complementarity, universal composite-null
+    e-validity sup_{R in B_TV} E_R[E_U] <= 1, convex-mixture closure, non-negative test
+    supermartingale monotonicity, and compositional verifyFDRCertPipeline fail-closed soundness
+    (FD5a-FD5b). Audited strictly within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx,
+    0 native_decide, 0 Lean.ofReduceBool, 0 Lean.trustCompiler) and paired with 10 failing negative
+    controls (lean/neg/neg_01..10).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.ME"
+    - "stat.TH"
+    - "cs.LO"
+  msc2020:
+    - "62J15"
+    - "62G10"
+    - "62L10"
+    - "68V15"
+
+sources:
+  - title: "FDRCert: Proof-Carrying Certifier for Weighted Benjamini-Hochberg, Compound-p Support-Line Local FDR, Ordered Sequential Fallback, Post-Selection p-Carving & TV-Ball Composite-Null RIPr"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://github.com/inSeas0n/fdrcert-frontier"
+    type: "software"
+    location: "Pure-Init Lean 4.37.0 proof tower (lean/FDRCert/*.lean) and Palomar challenge pack (lean/Challenge.lean)"
+    relationship: "formalizes"
+    license: "MIT"
+    author_endorsement: "participated"
+    note: >-
+      Standalone proof-carrying certifier formalizing core constructive algebraic theorems from five
+      Nov 2026 statistical methodology papers: Certifying a Sufficient Gaussian Dependence Regime
+      for Learned Weighted FDR Control (arXiv:2611.33892), A Local False Discovery Rate Framework
+      for Compound p-values (arXiv:2611.24555), False Discovery Rate Control in Ordered Sequential
+      Testing: Rejection-Count and Fallback Procedures (arXiv:2611.20490), Inference after selection
+      on randomized p-values (arXiv:2611.07459), and Beyond least-favorable distribution pairs:
+      asymptotically instance-optimal robust hypothesis testing (arXiv:2611.02130); plus Palomar
+      pack convention (arXiv:2611.21749) and semantic fidelity guard (arXiv:2610.08144).
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent multiple-testing, selective inference, and robust composite-null
+      e-value formalization using Pure-Init Lean 4.37.0 with zero Mathlib and zero Classical.choice.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, Z3 QF_LRA/QF_NRA, Zero-Dep C11/AVX-512F DLL, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, Z3 checks, C11/AVX-512F parity, golden vectors, and independent external
+    kernel replays (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently
+    machine-checked. Independent research by Jordan D. Endres; not affiliated with, endorsed by,
+    sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or
+    Springer Nature / Nature Portfolio.
+
+status:
+  scope: >-
+    Covers 11 positive Pure-Init Lean 4.37.0 files in lean/ (7 core proof modules: RatQ,
+    FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback, FD4_PCarvingSelection, FD5_TVBallRIPr,
+    Checkers; plus FDRCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and
+    EmitGoldenVectors.lean; 191 public constructive theorems across modules, 72 audited in
+    VerifyAxioms.lean, 0 sorry, 0 Mathlib, 0 Classical.choice) and 10 failing negative controls
+    (lean/neg/neg_01..10). The minimal-import lean/Challenge.lean audits 31 curated headline
+    theorems across FD1-FD5 strictly within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx,
+    0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "cd lean && lake build && lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean && agy-verify publish-audit --repos fdrcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "FDRCert.FD1.fd1a_calibration_identity"
+      file: "lean/FDRCert/FD1_WeightedBHCert.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD1.fd1a_calibrated_fallback_bounds"
+      file: "lean/FDRCert/FD1_WeightedBHCert.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD1.fd1a_certified_two_branch_fdr"
+      file: "lean/FDRCert/FD1_WeightedBHCert.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD1.fd1b_self_consistent_weighted_sum"
+      file: "lean/FDRCert/FD1_WeightedBHCert.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD1.fd1b_tv_boundary_margin"
+      file: "lean/FDRCert/FD1_WeightedBHCert.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD1_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD2.fd2a_compound_e_cdf_sum_le_mt"
+      file: "lean/FDRCert/FD2_CompoundSL.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD2.fd2a_complementary_mass_nonneg"
+      file: "lean/FDRCert/FD2_CompoundSL.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD2.fd2b_sl_slope_optimality"
+      file: "lean/FDRCert/FD2_CompoundSL.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD2.fd2b_subset_peeling_tightens"
+      file: "lean/FDRCert/FD2_CompoundSL.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD2.fd2b_prop33_finite_sample_inflation"
+      file: "lean/FDRCert/FD2_CompoundSL.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD2_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD3.fd3a_proc1_strict_lt_one"
+      file: "lean/FDRCert/FD3_OrderedFallback.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD3.fd3a_proc1_decreases_in_pos"
+      file: "lean/FDRCert/FD3_OrderedFallback.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD3.fd3a_proc1_increases_in_rej"
+      file: "lean/FDRCert/FD3_OrderedFallback.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD3.fd3b_fallback_mass_conservation"
+      file: "lean/FDRCert/FD3_OrderedFallback.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD3.fd3b_harmonic_shrinkage"
+      file: "lean/FDRCert/FD3_OrderedFallback.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD3_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD4.fd4a_carving_thresh_bounds"
+      file: "lean/FDRCert/FD4_PCarvingSelection.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD4.fd4a_carving_strict_lt_alpha"
+      file: "lean/FDRCert/FD4_PCarvingSelection.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD4.fd4a_fisher_info_conservation"
+      file: "lean/FDRCert/FD4_PCarvingSelection.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD4.fd4b_chebyshev_split"
+      file: "lean/FDRCert/FD4_PCarvingSelection.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD4.fd4b_conditional_type1_le_alpha"
+      file: "lean/FDRCert/FD4_PCarvingSelection.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD4_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD5.fd5a_ripr_normalization"
+      file: "lean/FDRCert/FD5_TVBallRIPr.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD5.fd5a_ripr_tv_distance_eq_eps0"
+      file: "lean/FDRCert/FD5_TVBallRIPr.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD5.fd5a_composite_null_e_validity"
+      file: "lean/FDRCert/FD5_TVBallRIPr.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD5.fd5b_convex_list_closure"
+      file: "lean/FDRCert/FD5_TVBallRIPr.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD5.fd5b_supermartingale_chain"
+      file: "lean/FDRCert/FD5_TVBallRIPr.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD5_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFDRCertPipeline_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"

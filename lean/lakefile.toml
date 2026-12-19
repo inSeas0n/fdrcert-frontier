@@ -1,0 +1,15 @@
+name = "FDRCert"
+defaultTargets = ["FDRCert", "Challenge"]
+
+moreLeanArgs = [
+  "-DwarningAsError=true",
+  "-Dwarn.sorry=true",
+  "-Dlinter.unusedSimpArgs=true",
+  "-Dlinter.unusedVariables=true",
+]
+
+[[lean_lib]]
+name = "FDRCert"
+
+[[lean_lib]]
+name = "Challenge"

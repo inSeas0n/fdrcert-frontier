@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Lean Lake build artifacts
+lean/.lake/
+
+# C/MSVC temporary build objects
+c/build_obj/
+*.obj
+*.exp
+*.lib
+*.pdb
+*.new.dll
+
+# OS / editors
+.DS_Store
+Thumbs.db

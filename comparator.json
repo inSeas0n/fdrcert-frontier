@@ -1,0 +1,70 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "FDRCert",
+  "theorem_names": [
+    "FDRCert.FD1.fd1a_calibration_identity",
+    "FDRCert.FD1.fd1a_calibrated_fallback_bounds",
+    "FDRCert.FD1.fd1a_certified_two_branch_fdr",
+    "FDRCert.FD1.fd1b_self_consistent_weighted_sum",
+    "FDRCert.FD1.fd1b_tv_boundary_margin",
+    "FDRCert.Checkers.verifyFD1_sound",
+    "FDRCert.FD2.fd2a_compound_e_cdf_sum_le_mt",
+    "FDRCert.FD2.fd2a_complementary_mass_nonneg",
+    "FDRCert.FD2.fd2b_sl_slope_optimality",
+    "FDRCert.FD2.fd2b_subset_peeling_tightens",
+    "FDRCert.FD2.fd2b_prop33_finite_sample_inflation",
+    "FDRCert.Checkers.verifyFD2_sound",
+    "FDRCert.FD3.fd3a_proc1_strict_lt_one",
+    "FDRCert.FD3.fd3a_proc1_decreases_in_pos",
+    "FDRCert.FD3.fd3a_proc1_increases_in_rej",
+    "FDRCert.FD3.fd3b_fallback_mass_conservation",
+    "FDRCert.FD3.fd3b_harmonic_shrinkage",
+    "FDRCert.Checkers.verifyFD3_sound",
+    "FDRCert.FD4.fd4a_carving_thresh_bounds",
+    "FDRCert.FD4.fd4a_carving_strict_lt_alpha",
+    "FDRCert.FD4.fd4a_fisher_info_conservation",
+    "FDRCert.FD4.fd4b_chebyshev_split",
+    "FDRCert.FD4.fd4b_conditional_type1_le_alpha",
+    "FDRCert.Checkers.verifyFD4_sound",
+    "FDRCert.FD5.fd5a_ripr_normalization",
+    "FDRCert.FD5.fd5a_ripr_tv_distance_eq_eps0",
+    "FDRCert.FD5.fd5a_composite_null_e_validity",
+    "FDRCert.FD5.fd5b_convex_list_closure",
+    "FDRCert.FD5.fd5b_supermartingale_chain",
+    "FDRCert.Checkers.verifyFD5_sound",
+    "FDRCert.Checkers.verifyFDRCertPipeline_sound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "78080f2ceebb766d96fff0129d5fd5480a3cae9cf8fbdc8f216ecceec663aeab",
+  "file_sha256": {
+    "lean/Challenge.lean": "4fc962a0f38cd88a27ca3a0fbf3bef869073d10ec4205e7b3a459c32040aaf95",
+    "lean/FDRCert.lean": "4626809f29cd20a7556c7ba0f1ec9d3be53394dc6c4b15de441ea3dafa70f280",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "3ba63cb8c078f8b157bf2ddbb752aaced45a6de8cd7e3c3749d6bd9001c617e0",
+    "lean/lake-manifest.json": "1979accb076a467b8bc765114e3a485db11d1aafd20f5d6ce88650059f9817ed"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 31,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 sorryAx, 0 native_decide; axioms subset of {propext, Quot.sound}); full NDJSON export of all 31 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos fdrcert-frontier --paranoid --palomar-ready --pretty"
+  }
+}
