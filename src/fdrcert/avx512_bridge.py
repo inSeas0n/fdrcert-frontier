@@ -30,9 +30,16 @@ from fdrcert.ir import (
     FD4bCert,
     FD5aCert,
     FD5bCert,
+    FD6aCert,
+    FD6bCert,
+    FD7aCert,
+    FD7bCert,
+    FD8aCert,
+    FD8bCert,
     parse_pillar_payload,
 )
 from fdrcert.rat_q import harmonic_q, is_non_decreasing_q, zip_sub_q
+from fdrcert.shortlist_etd import max_list_q
 
 BackendKind = Literal["avx512", "scalar"]
 
@@ -146,6 +153,48 @@ class FDRCertNativeBridge:
             fn_dot = getattr(lib, f"fdrcert_exact_dot_i64_{suffix}")
             fn_dot.argtypes = [_C_INT64_P, _C_INT64_P, ctypes.c_int32, _C_INT64_P]
             fn_dot.restype = ctypes.c_int32
+
+            fn_fd6 = getattr(lib, f"fdrcert_fd6_etd_pareto_batch_{suffix}")
+            fn_fd6.argtypes = [
+                _C_DOUBLE_P,
+                ctypes.c_int32,
+                ctypes.c_int32,
+                ctypes.c_double,
+                ctypes.c_double,
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+                _C_UINT8_P,
+            ]
+            fn_fd6.restype = ctypes.c_int32
+
+            fn_fd7 = getattr(lib, f"fdrcert_fd7_prior_odds_rerank_batch_{suffix}")
+            fn_fd7.argtypes = [
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+                ctypes.c_double,
+                ctypes.c_int32,
+                ctypes.c_int32,
+                _C_DOUBLE_P,
+                _C_DOUBLE_P,
+            ]
+            fn_fd7.restype = ctypes.c_int32
+
+            fn_fd8 = getattr(lib, f"fdrcert_fd8_bb_stage2_batch_{suffix}")
+            fn_fd8.argtypes = [
+                _C_DOUBLE_P,
+                _C_INT32_P,
+                _C_INT32_P,
+                ctypes.c_int32,
+                ctypes.c_int32,
+                ctypes.c_double,
+                _C_DOUBLE_P,
+                _C_INT32_P,
+                _C_DOUBLE_P,
+            ]
+            fn_fd8.restype = ctypes.c_int32
 
     @property
     def abi_version(self) -> int:
@@ -282,6 +331,129 @@ class FDRCertNativeBridge:
         if rc != 0:
             raise AVX512BridgeError(f"fdrcert_tv_ripr_dot_batch_{backend} returned {rc}")
         return out_exp, out_head
+
+    def fd6_etd_pareto_batch(
+        self,
+        probs_soa: np.ndarray,
+        tau_etd: float,
+        tau_max: float,
+        *,
+        backend: BackendKind = "avx512",
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        arr = np.ascontiguousarray(probs_soa, dtype=np.float64)
+        if arr.ndim != 2:
+            raise ValueError("probs_soa must be 2D of shape (k, batch)")
+        k, batch = arr.shape
+        out_etd = np.empty(batch, dtype=np.float64)
+        out_fdr = np.empty(batch, dtype=np.float64)
+        out_pmax = np.empty(batch, dtype=np.float64)
+        out_gate = np.empty(batch, dtype=np.uint8)
+        fn = getattr(self._lib, f"fdrcert_fd6_etd_pareto_batch_{backend}")
+        rc = fn(
+            arr.ctypes.data_as(_C_DOUBLE_P),
+            k,
+            batch,
+            float(tau_etd),
+            float(tau_max),
+            out_etd.ctypes.data_as(_C_DOUBLE_P),
+            out_fdr.ctypes.data_as(_C_DOUBLE_P),
+            out_pmax.ctypes.data_as(_C_DOUBLE_P),
+            out_gate.ctypes.data_as(_C_UINT8_P),
+        )
+        if rc != 0:
+            raise AVX512BridgeError(f"fdrcert_fd6_etd_pareto_batch_{backend} returned {rc}")
+        return out_etd, out_fdr, out_pmax, out_gate
+
+    def fd7_prior_odds_rerank_batch(
+        self,
+        probs_soa: np.ndarray,
+        base_logits_soa: np.ndarray,
+        ctx_delta_soa: np.ndarray,
+        odds_ratio_vec: np.ndarray,
+        max_abs_delta: float,
+        *,
+        backend: BackendKind = "avx512",
+        out_shifted: np.ndarray | None = None,
+        out_reranked: np.ndarray | None = None,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        p_arr = np.ascontiguousarray(probs_soa, dtype=np.float64)
+        b_arr = np.ascontiguousarray(base_logits_soa, dtype=np.float64)
+        d_arr = np.ascontiguousarray(ctx_delta_soa, dtype=np.float64)
+        r_arr = np.ascontiguousarray(odds_ratio_vec, dtype=np.float64)
+        if p_arr.ndim != 2 or b_arr.shape != p_arr.shape or d_arr.shape != p_arr.shape:
+            raise ValueError(
+                "probs_soa, base_logits_soa, ctx_delta_soa must have matching 2D shape (m, batch)"
+            )
+        m, batch = p_arr.shape
+        if r_arr.shape != (batch,):
+            raise ValueError("odds_ratio_vec must have shape (batch,)")
+        if out_shifted is None:
+            out_shifted = np.empty((m, batch), dtype=np.float64)
+        elif (
+            out_shifted.shape != (m, batch)
+            or out_shifted.dtype != np.float64
+            or not out_shifted.flags.c_contiguous
+        ):
+            raise ValueError("out_shifted must be contiguous float64 array of shape (m, batch)")
+        if out_reranked is None:
+            out_reranked = np.empty((m, batch), dtype=np.float64)
+        elif (
+            out_reranked.shape != (m, batch)
+            or out_reranked.dtype != np.float64
+            or not out_reranked.flags.c_contiguous
+        ):
+            raise ValueError("out_reranked must be contiguous float64 array of shape (m, batch)")
+        fn = getattr(self._lib, f"fdrcert_fd7_prior_odds_rerank_batch_{backend}")
+        rc = fn(
+            p_arr.ctypes.data_as(_C_DOUBLE_P),
+            b_arr.ctypes.data_as(_C_DOUBLE_P),
+            d_arr.ctypes.data_as(_C_DOUBLE_P),
+            r_arr.ctypes.data_as(_C_DOUBLE_P),
+            float(max_abs_delta),
+            m,
+            batch,
+            out_shifted.ctypes.data_as(_C_DOUBLE_P),
+            out_reranked.ctypes.data_as(_C_DOUBLE_P),
+        )
+        if rc != 0:
+            raise AVX512BridgeError(f"fdrcert_fd7_prior_odds_rerank_batch_{backend} returned {rc}")
+        return out_shifted, out_reranked
+
+    def fd8_bb_stage2_batch(
+        self,
+        p_sorted_soa: np.ndarray,
+        r_sel_vec: np.ndarray,
+        m_fam_vec: np.ndarray,
+        q: float,
+        *,
+        backend: BackendKind = "avx512",
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        p_arr = np.ascontiguousarray(p_sorted_soa, dtype=np.float64)
+        r_arr = np.ascontiguousarray(r_sel_vec, dtype=np.int32)
+        m_arr = np.ascontiguousarray(m_fam_vec, dtype=np.int32)
+        if p_arr.ndim != 2:
+            raise ValueError("p_sorted_soa must be 2D of shape (m_g, batch)")
+        m_g, batch = p_arr.shape
+        if r_arr.shape != (batch,) or m_arr.shape != (batch,):
+            raise ValueError("r_sel_vec and m_fam_vec must have shape (batch,)")
+        out_q_eff = np.empty(batch, dtype=np.float64)
+        out_k_rej = np.empty(batch, dtype=np.int32)
+        out_last_t = np.empty(batch, dtype=np.float64)
+        fn = getattr(self._lib, f"fdrcert_fd8_bb_stage2_batch_{backend}")
+        rc = fn(
+            p_arr.ctypes.data_as(_C_DOUBLE_P),
+            r_arr.ctypes.data_as(_C_INT32_P),
+            m_arr.ctypes.data_as(_C_INT32_P),
+            m_g,
+            batch,
+            float(q),
+            out_q_eff.ctypes.data_as(_C_DOUBLE_P),
+            out_k_rej.ctypes.data_as(_C_INT32_P),
+            out_last_t.ctypes.data_as(_C_DOUBLE_P),
+        )
+        if rc != 0:
+            raise AVX512BridgeError(f"fdrcert_fd8_bb_stage2_batch_{backend} returned {rc}")
+        return out_q_eff, out_k_rej, out_last_t
 
     def exact_dot_i64(
         self,
@@ -549,6 +721,74 @@ class FDRCertNativeBridge:
             for e in payload.es:
                 acc = self.exact_dot_q([acc], [e], backend=backend)
             return ok, payload.m0 - acc
+
+        if isinstance(payload, FD6aCert):
+            etd = self.exact_sum_q(payload.ps[: payload.k], backend=backend)
+            ok = payload.k > 0 and all(zero <= p <= one for p in payload.ps)
+            return ok, Fraction(payload.k, 1) - etd
+
+        if isinstance(payload, FD6bCert):
+            top_k = payload.ps[: payload.k]
+            etd = self.exact_sum_q(top_k, backend=backend)
+            p_max = max_list_q(top_k)
+            gate = (etd >= payload.tauEtd) or (p_max >= payload.tauMax)
+            ok = (
+                payload.k > 0
+                and zero < payload.tauMax <= payload.tauEtd <= Fraction(payload.k, 1)
+                and all(zero <= p <= one for p in payload.ps)
+                and gate == payload.expectedRetain
+            )
+            return ok, max(etd - payload.tauEtd, p_max - payload.tauMax)
+
+        if isinstance(payload, FD7aCert):
+            den1 = self.exact_dot_q([payload.p1, one - payload.p1], [payload.r, one], backend=backend)
+            den2 = self.exact_dot_q([payload.p2, one - payload.p2], [payload.r, one], backend=backend)
+            residual = self.exact_dot_q(
+                [payload.p2 * payload.r, -(payload.p1 * payload.r)],
+                [den1, den2],
+                backend=backend,
+            )
+            ok = (
+                zero <= payload.p1 <= one
+                and zero <= payload.p2 <= one
+                and payload.p1 < payload.p2
+                and payload.r > zero
+                and payload.kSrc > 1
+                and 1 <= payload.kTgt <= payload.kSrc
+                and 1 <= payload.rank <= payload.kSrc
+            )
+            return ok, residual
+
+        if isinstance(payload, FD7bCert):
+            ok = (
+                payload.bound >= zero
+                and abs(payload.d1) <= payload.bound
+                and abs(payload.d2) <= payload.bound
+            )
+            margin_shift = self.exact_dot_q([one, -one], [payload.d1, payload.d2], backend=backend)
+            residual = Fraction(2, 1) * payload.bound - abs(margin_shift)
+            return ok, residual
+
+        if isinstance(payload, FD8aCert):
+            ok = zero < payload.q < one and 1 <= payload.rSel <= payload.mFam
+            residual = self.exact_dot_q(
+                [payload.q, -payload.q],
+                [Fraction(payload.mFam, 1), Fraction(payload.rSel, 1)],
+                backend=backend,
+            )
+            return ok, residual
+
+        if isinstance(payload, FD8bCert):
+            m_q = Fraction(payload.mFam, 1)
+            q_r = self.exact_dot_q([payload.q], [Fraction(payload.rSel, 1)], backend=backend)
+            err_sum = self.exact_sum_q(payload.famErrs, backend=backend)
+            ok = (
+                zero < payload.q < one
+                and 1 <= payload.rSel <= payload.mFam
+                and len(payload.famErrs) <= payload.rSel
+                and all(zero <= f and f * m_q <= q_r for f in payload.famErrs)
+            )
+            return ok, q_r - err_sum
 
         raise AVX512BridgeError(f"Unsupported payload type: {type(payload).__name__}")
 

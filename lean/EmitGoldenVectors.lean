@@ -3,7 +3,7 @@ import FDRCert
 /-!
 # EmitGoldenVectors — Deterministic Pure-`Init` Lean 4.37.0 Golden Vector Emitter
 
-Serializes all 50 kernel-checked golden vectors in `FDRCert.Checkers.goldenVectors`
+Serializes all 80 kernel-checked golden vectors in `FDRCert.Checkers.goldenVectors`
 directly to `artifacts/golden_vectors.json` (LF, deterministic formatting, zero timestamps)
 and computes its exact RFC 6234 SHA-256 digest in Pure-`Init` Lean into
 `artifacts/golden_vectors.json.sha256`.
@@ -122,6 +122,49 @@ private def serializeInputs : GoldenPayload → String
     ", \"e2\": " ++ jsonRat c.e2 ++
     ", \"m0\": " ++ jsonRat c.m0 ++
     ", \"es\": " ++ jsonRatList c.es ++
+    "}"
+  | .fd6a c =>
+    "{" ++
+    "\"ps\": " ++ jsonRatList c.ps ++
+    ", \"k\": " ++ toString c.k ++
+    "}"
+  | .fd6b c =>
+    "{" ++
+    "\"ps\": " ++ jsonRatList c.ps ++
+    ", \"k\": " ++ toString c.k ++
+    ", \"tauEtd\": " ++ jsonRat c.tauEtd ++
+    ", \"tauMax\": " ++ jsonRat c.tauMax ++
+    ", \"expectedRetain\": " ++ jsonBool c.expectedRetain ++
+    "}"
+  | .fd7a c =>
+    "{" ++
+    "\"p1\": " ++ jsonRat c.p1 ++
+    ", \"p2\": " ++ jsonRat c.p2 ++
+    ", \"r\": " ++ jsonRat c.r ++
+    ", \"rank\": " ++ toString c.rank ++
+    ", \"kSrc\": " ++ toString c.kSrc ++
+    ", \"kTgt\": " ++ toString c.kTgt ++
+    "}"
+  | .fd7b c =>
+    "{" ++
+    "\"b1\": " ++ jsonRat c.b1 ++
+    ", \"b2\": " ++ jsonRat c.b2 ++
+    ", \"d1\": " ++ jsonRat c.d1 ++
+    ", \"d2\": " ++ jsonRat c.d2 ++
+    ", \"bound\": " ++ jsonRat c.bound ++
+    "}"
+  | .fd8a c =>
+    "{" ++
+    "\"q\": " ++ jsonRat c.q ++
+    ", \"rSel\": " ++ toString c.rSel ++
+    ", \"mFam\": " ++ toString c.mFam ++
+    "}"
+  | .fd8b c =>
+    "{" ++
+    "\"q\": " ++ jsonRat c.q ++
+    ", \"rSel\": " ++ toString c.rSel ++
+    ", \"mFam\": " ++ toString c.mFam ++
+    ", \"famErrs\": " ++ jsonRatList c.famErrs ++
     "}"
 
 private def serializeVector (v : GoldenVector) : String :=

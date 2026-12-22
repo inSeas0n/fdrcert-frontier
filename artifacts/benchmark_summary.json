@@ -1,11 +1,11 @@
 {
   "schema_version": "fdrcert-bench-v1",
-  "elapsed_s": 0.172,
+  "elapsed_s": 0.231,
   "all_passed": true,
   "cohort_a": {
-    "synthetic_workload_count": 30,
+    "synthetic_workload_count": 48,
     "synthetic_all_passed": true,
-    "golden_vector_count": 50,
+    "golden_vector_count": 80,
     "golden_sha256_match": true,
     "four_way_mismatches": 0,
     "passed": true
@@ -14,7 +14,7 @@
     "channel1_all_zero_writes": true,
     "channel1_anchors": {
       "ev_calibration_rows": 65,
-      "aaeli_observations": 60,
+      "aaeli_observations": 160,
       "ledger_runs": 100,
       "ledger_graveyard": 81
     },
@@ -22,44 +22,77 @@
     "batch_size": 10000,
     "simd_kernels": {
       "fd1_wbh_stepup": {
-        "scalar_median_ms": 0.3614,
-        "avx512_median_ms": 0.079,
-        "speedup_median": 4.574,
-        "ci95_low": 4.548,
-        "ci95_high": 4.681,
+        "scalar_median_ms": 0.3693,
+        "avx512_median_ms": 0.0817,
+        "speedup_median": 4.517,
+        "ci95_low": 4.399,
+        "ci95_high": 4.576,
         "p_value": 0.0,
         "n_clusters": 24,
         "n_boot": 5000,
         "zero_ulp_bit_identical": true
       },
       "fd2_sl_argmin": {
-        "scalar_median_ms": 0.5105,
-        "avx512_median_ms": 0.1614,
-        "speedup_median": 3.164,
-        "ci95_low": 2.999,
-        "ci95_high": 3.382,
+        "scalar_median_ms": 0.4943,
+        "avx512_median_ms": 0.1584,
+        "speedup_median": 3.121,
+        "ci95_low": 3.091,
+        "ci95_high": 3.142,
         "p_value": 0.0,
         "n_clusters": 24,
         "n_boot": 5000,
         "zero_ulp_bit_identical": true
       },
       "fd3_fallback_harmonic": {
-        "scalar_median_ms": 1.814,
-        "avx512_median_ms": 0.1595,
-        "speedup_median": 11.37,
-        "ci95_low": 11.057,
-        "ci95_high": 11.789,
+        "scalar_median_ms": 1.8077,
+        "avx512_median_ms": 0.1555,
+        "speedup_median": 11.622,
+        "ci95_low": 11.514,
+        "ci95_high": 11.805,
         "p_value": 0.0,
         "n_clusters": 24,
         "n_boot": 5000,
         "zero_ulp_bit_identical": true
       },
       "fd5_tv_ripr_dot": {
-        "scalar_median_ms": 0.1389,
-        "avx512_median_ms": 0.0671,
-        "speedup_median": 2.072,
-        "ci95_low": 2.043,
-        "ci95_high": 2.096,
+        "scalar_median_ms": 0.1253,
+        "avx512_median_ms": 0.0512,
+        "speedup_median": 2.445,
+        "ci95_low": 2.41,
+        "ci95_high": 2.479,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd6_etd_pareto": {
+        "scalar_median_ms": 0.1048,
+        "avx512_median_ms": 0.0524,
+        "speedup_median": 1.999,
+        "ci95_low": 1.942,
+        "ci95_high": 2.027,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd7_prior_odds_rerank": {
+        "scalar_median_ms": 0.2588,
+        "avx512_median_ms": 0.1051,
+        "speedup_median": 2.462,
+        "ci95_low": 2.332,
+        "ci95_high": 2.495,
+        "p_value": 0.0,
+        "n_clusters": 24,
+        "n_boot": 5000,
+        "zero_ulp_bit_identical": true
+      },
+      "fd8_bb_stage2": {
+        "scalar_median_ms": 0.2704,
+        "avx512_median_ms": 0.0674,
+        "speedup_median": 4.015,
+        "ci95_low": 3.976,
+        "ci95_high": 4.062,
         "p_value": 0.0,
         "n_clusters": 24,
         "n_boot": 5000,
@@ -69,9 +102,9 @@
     "passed": true
   },
   "cohort_c": {
-    "primary_attack_classes": 10,
-    "total_adversarial_probes": 16,
-    "benign_controls": 30,
+    "primary_attack_classes": 14,
+    "total_adversarial_probes": 22,
+    "benign_controls": 48,
     "false_negatives": 0,
     "false_positives": 0,
     "passed": true,
@@ -137,6 +170,30 @@
         "caught": true
       },
       {
+        "id": "ATK-11",
+        "expected_code": "FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL",
+        "actual_code": "FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-12",
+        "expected_code": "FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL",
+        "actual_code": "FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-13",
+        "expected_code": "FD7_PRIOR_ODDS_OR_RERANK_FAIL",
+        "actual_code": "FD7_PRIOR_ODDS_OR_RERANK_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-14",
+        "expected_code": "FD8_BB_HIERARCHICAL_FDR_FAIL",
+        "actual_code": "FD8_BB_HIERARCHICAL_FDR_FAIL",
+        "caught": true
+      },
+      {
         "id": "ATK-09b_raw_float_shim",
         "expected_code": "SOLVER_ZERO_TRUST_VETO",
         "actual_code": "SOLVER_ZERO_TRUST_VETO",
@@ -170,6 +227,18 @@
         "id": "ATK-10e_tampered_sha256",
         "expected_code": "SCHEMA_OR_INTEGRITY_FAIL",
         "actual_code": "SCHEMA_OR_INTEGRITY_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-13b_fd7b_unbounded_rerank",
+        "expected_code": "FD7_PRIOR_ODDS_OR_RERANK_FAIL",
+        "actual_code": "FD7_PRIOR_ODDS_OR_RERANK_FAIL",
+        "caught": true
+      },
+      {
+        "id": "ATK-14b_fd8a_overselect_family",
+        "expected_code": "FD8_BB_HIERARCHICAL_FDR_FAIL",
+        "actual_code": "FD8_BB_HIERARCHICAL_FDR_FAIL",
         "caught": true
       }
     ]

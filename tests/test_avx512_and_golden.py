@@ -28,10 +28,10 @@ def test_four_way_bit_exact_golden_parity() -> None:
 
     doc = json.loads(raw.decode("utf-8"))
     vectors = doc["vectors"]
-    assert len(vectors) == 50
+    assert len(vectors) == 80
 
     bridge = FDRCertNativeBridge()
-    assert bridge.abi_version == 10000
+    assert bridge.abi_version == 10100
     if sys.platform == "win32":
         assert bridge.compiled_with_avx512f is True
         assert bridge.has_avx512f is True
@@ -105,3 +105,39 @@ def test_simd_zero_ulp_bit_identity_across_batch_widths(batch: int) -> None:
     ai = rng.integers(-10_000_000, 10_000_000, size=batch, dtype=np.int64)
     bi = rng.integers(-10_000_000, 10_000_000, size=batch, dtype=np.int64)
     assert bridge.exact_dot_i64(ai, bi, backend="avx512") == bridge.exact_dot_i64(ai, bi, backend="scalar")
+
+    # 6. FD6 ETD@K & Singleton-Rescue Pareto gate
+    k_fd6 = 16
+    probs_fd6 = np.ascontiguousarray(rng.uniform(0.001, 0.4, size=(k_fd6, batch)), dtype=np.float64)
+    etd_a, fdr_a, pmax_a, gate_a = bridge.fd6_etd_pareto_batch(probs_fd6, 1.25, 0.25, backend="avx512")
+    etd_s, fdr_s, pmax_s, gate_s = bridge.fd6_etd_pareto_batch(probs_fd6, 1.25, 0.25, backend="scalar")
+    assert_bit_identical_f64(etd_a, etd_s, f"fd6_etd_b{batch}")
+    assert_bit_identical_f64(fdr_a, fdr_s, f"fd6_fdr_b{batch}")
+    assert_bit_identical_f64(pmax_a, pmax_s, f"fd6_pmax_b{batch}")
+    assert np.array_equal(gate_a, gate_s)
+
+    # 7. FD7 Bayes prior-odds shift & bounded soft additive logit reranking
+    probs_fd7 = np.ascontiguousarray(rng.uniform(0.01, 0.99, size=(16, batch)), dtype=np.float64)
+    logits_fd7 = np.ascontiguousarray(rng.normal(0.0, 2.0, size=(16, batch)), dtype=np.float64)
+    delta_fd7 = np.ascontiguousarray(rng.normal(0.0, 3.0, size=(16, batch)), dtype=np.float64)
+    odds_r = np.ascontiguousarray(rng.uniform(0.1, 8.0, size=(batch,)), dtype=np.float64)
+    sp7_a, rl7_a = bridge.fd7_prior_odds_rerank_batch(
+        probs_fd7, logits_fd7, delta_fd7, odds_r, 2.5, backend="avx512"
+    )
+    sp7_s, rl7_s = bridge.fd7_prior_odds_rerank_batch(
+        probs_fd7, logits_fd7, delta_fd7, odds_r, 2.5, backend="scalar"
+    )
+    assert_bit_identical_f64(sp7_a, sp7_s, f"fd7_probs_b{batch}")
+    assert_bit_identical_f64(rl7_a, rl7_s, f"fd7_logits_b{batch}")
+
+    # 8. FD8 2-stage Benjamini-Bogomolov hierarchical Stage-2 BH sweep
+    p_fd8 = np.ascontiguousarray(np.sort(rng.uniform(0.0001, 0.5, size=(m, batch)), axis=0), dtype=np.float64)
+    m_fam = np.ascontiguousarray(rng.integers(10, 200, size=(batch,), dtype=np.int32))
+    r_sel = np.ascontiguousarray(
+        np.maximum(1, (m_fam * rng.uniform(0.1, 1.0, size=(batch,))).astype(np.int32)), dtype=np.int32
+    )
+    qe_a, kr_a, lt_a = bridge.fd8_bb_stage2_batch(p_fd8, r_sel, m_fam, 0.05, backend="avx512")
+    qe_s, kr_s, lt_s = bridge.fd8_bb_stage2_batch(p_fd8, r_sel, m_fam, 0.05, backend="scalar")
+    assert_bit_identical_f64(qe_a, qe_s, f"fd8_qeff_b{batch}")
+    assert np.array_equal(kr_a, kr_s)
+    assert_bit_identical_f64(lt_a, lt_s, f"fd8_thresh_b{batch}")

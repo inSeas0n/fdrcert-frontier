@@ -111,13 +111,13 @@ def _cmd_bench(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fdrcert",
-        description="FDRCert v1.0.0 — Zero-Float Proof-Carrying Multiple-Testing & RIPr Certifier",
+        description="FDRCert v1.1.0 — Zero-Float Proof-Carrying Multiple-Testing, Shortlist & RIPr Certifier",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_cert = sub.add_parser("certify", help="Certify a JSON payload against an FD1a-FD5b checker")
+    p_cert = sub.add_parser("certify", help="Certify a JSON payload against an FD1a-FD8b checker")
     p_cert.add_argument("input", help="Path to JSON payload")
-    p_cert.add_argument("--pillar", default=None, help="Pillar ID (FD1a..FD5b)")
+    p_cert.add_argument("--pillar", default=None, help="Pillar ID (FD1a..FD8b)")
     p_cert.add_argument("--fail-closed", action="store_true", help="Raise/exit on rejection")
     p_cert.set_defaults(func=_cmd_certify)
 

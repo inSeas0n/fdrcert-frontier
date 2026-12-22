@@ -853,5 +853,108 @@ def toCanonicalString (q : RatQ) : String :=
   let dRed := q.den / gInt
   s!"{nRed}/{dRed}"
 
+theorem divNat_eqv_divPos (a : RatQ) (d : Nat) (hd : 0 < d) :
+    eqv (divNat a d hd) (divPos a (ofNat d) (ofNat_pos hd)) := by
+  simp only [eqv, divNat, divPos, ofNat, Int.mul_one]
+
+theorem mul_divNat_cancel (a : RatQ) (d : Nat) (hd : 0 < d) :
+    eqv (mul (divNat a d hd) (ofNat d)) a :=
+  eqv_trans (mul_eqv_mul (divNat_eqv_divPos a d hd) (eqv_refl (ofNat d)))
+            (mul_divPos_cancel a (ofNat d) (ofNat_pos hd))
+
+theorem divNat_le_iff {a b : RatQ} {d : Nat} (hd : 0 < d) :
+    le (divNat a d hd) b ↔ le a (mul b (ofNat d)) := by
+  constructor
+  · intro h
+    exact (divPos_le_iff (ofNat_pos hd)).mp (le_of_eqv_left (divNat_eqv_divPos a d hd).symm h)
+  · intro h
+    exact le_of_eqv_left (divNat_eqv_divPos a d hd) ((divPos_le_iff (ofNat_pos hd)).mpr h)
+
+theorem le_divNat_iff {a b : RatQ} {d : Nat} (hd : 0 < d) :
+    le b (divNat a d hd) ↔ le (mul b (ofNat d)) a := by
+  constructor
+  · intro h
+    exact (le_divPos_iff (ofNat_pos hd)).mp (le_of_eqv_right h (divNat_eqv_divPos a d hd))
+  · intro h
+    exact le_of_eqv_right ((le_divPos_iff (ofNat_pos hd)).mpr h) (divNat_eqv_divPos a d hd).symm
+
+theorem divNat_lt_iff {a b : RatQ} {d : Nat} (hd : 0 < d) :
+    lt (divNat a d hd) b ↔ lt a (mul b (ofNat d)) := by
+  constructor
+  · intro h
+    exact (divPos_lt_iff (ofNat_pos hd)).mp (lt_of_eqv_left (divNat_eqv_divPos a d hd).symm h)
+  · intro h
+    exact lt_of_eqv_left (divNat_eqv_divPos a d hd) ((divPos_lt_iff (ofNat_pos hd)).mpr h)
+
+theorem lt_divNat_iff {a b : RatQ} {d : Nat} (hd : 0 < d) :
+    lt b (divNat a d hd) ↔ lt (mul b (ofNat d)) a := by
+  constructor
+  · intro h
+    exact (lt_divPos_iff (ofNat_pos hd)).mp (lt_of_eqv_right h (divNat_eqv_divPos a d hd))
+  · intro h
+    exact lt_of_eqv_right ((lt_divPos_iff (ofNat_pos hd)).mpr h) (divNat_eqv_divPos a d hd).symm
+
+theorem divNat_nonneg {a : RatQ} (ha : le zero a) (d : Nat) (hd : 0 < d) :
+    le zero (divNat a d hd) :=
+  (le_divNat_iff hd).mpr (le_of_eqv_left (zero_mul (ofNat d)) ha)
+
+theorem divNat_pos {a : RatQ} (ha : lt zero a) (d : Nat) (hd : 0 < d) :
+    lt zero (divNat a d hd) :=
+  (lt_divNat_iff hd).mpr (lt_of_eqv_left (zero_mul (ofNat d)) ha)
+
+theorem divNat_le_divNat {a b : RatQ} (hab : le a b) (d : Nat) (hd : 0 < d) :
+    le (divNat a d hd) (divNat b d hd) :=
+  (divNat_le_iff hd).mpr (le_of_eqv_right hab (mul_divNat_cancel b d hd).symm)
+
+theorem divNat_lt_divNat {a b : RatQ} (hab : lt a b) (d : Nat) (hd : 0 < d) :
+    lt (divNat a d hd) (divNat b d hd) :=
+  (divNat_lt_iff hd).mpr (lt_of_eqv_right hab (mul_divNat_cancel b d hd).symm)
+
+theorem divNat_eqv_divNat {a b : RatQ} (hab : eqv a b) (d : Nat) (hd : 0 < d) :
+    eqv (divNat a d hd) (divNat b d hd) :=
+  le_antisymm_eqv (divNat_le_divNat (le_of_eqv hab) d hd)
+                  (divNat_le_divNat (le_of_eqv hab.symm) d hd)
+
+theorem neg_add_eqv (a b : RatQ) : eqv (neg (add a b)) (add (neg a) (neg b)) := by
+  simp only [eqv, neg, add, Int.neg_add, Int.neg_mul]
+
+theorem neg_neg_eqv (a : RatQ) : eqv (neg (neg a)) a := by
+  simp [eqv, neg]
+
+theorem absQ_le_iff (a b : RatQ) : le (absQ a) b ↔ (le a b ∧ le (neg a) b) := by
+  constructor
+  · intro h
+    exact ⟨le_trans (le_absQ a) h, le_trans (neg_le_absQ a) h⟩
+  · intro ⟨h1, h2⟩
+    unfold absQ
+    cases leB zero a
+    · exact h2
+    · exact h1
+
+theorem absQ_eqv_of_eqv {x y : RatQ} (h : eqv x y) : eqv (absQ x) (absQ y) := by
+  have hneg : eqv (neg x) (neg y) := by
+    unfold eqv at h ⊢
+    simp only [neg, Int.neg_mul]
+    exact congrArg Neg.neg h
+  exact le_antisymm_eqv
+    ((absQ_le_iff x (absQ y)).mpr ⟨le_of_eqv_left h (le_absQ y), le_of_eqv_left hneg (neg_le_absQ y)⟩)
+    ((absQ_le_iff y (absQ x)).mpr ⟨le_of_eqv_left h.symm (le_absQ x), le_of_eqv_left hneg.symm (neg_le_absQ x)⟩)
+
+theorem absQ_neg (a : RatQ) : eqv (absQ (neg a)) (absQ a) := by
+  exact le_antisymm_eqv
+    ((absQ_le_iff (neg a) (absQ a)).mpr
+      ⟨neg_le_absQ a, le_of_eqv_left (neg_neg_eqv a) (le_absQ a)⟩)
+    ((absQ_le_iff a (absQ (neg a))).mpr
+      ⟨le_of_eqv_left (neg_neg_eqv a).symm (neg_le_absQ (neg a)), le_absQ (neg a)⟩)
+
+theorem absQ_add_le (a b : RatQ) : le (absQ (add a b)) (add (absQ a) (absQ b)) := by
+  apply (absQ_le_iff (add a b) (add (absQ a) (absQ b))).mpr
+  constructor
+  · exact add_le_add (le_absQ a) (le_absQ b)
+  · exact le_of_eqv_left (neg_add_eqv a b) (add_le_add (neg_le_absQ a) (neg_le_absQ b))
+
+theorem absQ_sub_le (a b : RatQ) : le (absQ (sub a b)) (add (absQ a) (absQ b)) :=
+  le_of_eqv_right (absQ_add_le a (neg b)) (add_eqv_add (eqv_refl (absQ a)) (absQ_neg b))
+
 end RatQ
 end FDRCert

@@ -33,6 +33,24 @@
     "FDRCert.FD5.fd5b_convex_list_closure",
     "FDRCert.FD5.fd5b_supermartingale_chain",
     "FDRCert.Checkers.verifyFD5_sound",
+    "FDRCert.FD6.fd6a_etd_bounds",
+    "FDRCert.FD6.fd6a_shortlist_fdr_bounds",
+    "FDRCert.FD6.fd6a_etd_mono_fdr_anti",
+    "FDRCert.FD6.fd6b_singleton_rescue_sound",
+    "FDRCert.FD6.fd6b_diffuse_noise_abstain",
+    "FDRCert.Checkers.verifyFD6_sound",
+    "FDRCert.FD7.fd7a_prior_odds_bounds",
+    "FDRCert.FD7.fd7a_prior_odds_strict_mono",
+    "FDRCert.FD7.fd7a_prior_odds_identity",
+    "FDRCert.FD7.fd7a_binomial_thinning_shrink",
+    "FDRCert.FD7.fd7b_soft_rerank_bounded_margin",
+    "FDRCert.Checkers.verifyFD7_sound",
+    "FDRCert.FD8.fd8a_bb_level_bounds",
+    "FDRCert.FD8.fd8a_bb_strict_shrinkage",
+    "FDRCert.FD8.fd8a_bb_bh_reduction",
+    "FDRCert.FD8.fd8b_bb_selective_fdr_bound",
+    "FDRCert.FD8.fd8b_bb_stepup_threshold_mono",
+    "FDRCert.Checkers.verifyFD8_sound",
     "FDRCert.Checkers.verifyFDRCertPipeline_sound"
   ],
   "permitted_axioms": [
@@ -45,8 +63,8 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "78080f2ceebb766d96fff0129d5fd5480a3cae9cf8fbdc8f216ecceec663aeab",
   "file_sha256": {
-    "lean/Challenge.lean": "4fc962a0f38cd88a27ca3a0fbf3bef869073d10ec4205e7b3a459c32040aaf95",
-    "lean/FDRCert.lean": "4626809f29cd20a7556c7ba0f1ec9d3be53394dc6c4b15de441ea3dafa70f280",
+    "lean/Challenge.lean": "1c8e07db8876eba327bd8f4f052773b088404498576c42f1f3f58e60c536700c",
+    "lean/FDRCert.lean": "cf50dd0551e9a05aa02e09d16629199ae9849ef1771a10cb5c3be700bc5b21bd",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
     "lean/lakefile.toml": "3ba63cb8c078f8b157bf2ddbb752aaced45a6de8cd7e3c3749d6bd9001c617e0",
     "lean/lake-manifest.json": "1979accb076a467b8bc765114e3a485db11d1aafd20f5d6ce88650059f9817ed"
@@ -63,8 +81,8 @@
     "kernels_skipped": [
       "lean4lean:incompatible_olean_header_v4.37.0"
     ],
-    "paranoid_theorems_checked": 31,
-    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 sorryAx, 0 native_decide; axioms subset of {propext, Quot.sound}); full NDJSON export of all 31 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "paranoid_theorems_checked": 49,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 sorryAx, 0 native_decide; axioms subset of {propext, Quot.sound}); full NDJSON export of all 49 Challenge.lean theorems across FD1-FD8 replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
     "verify_command": "agy-verify publish-audit --repos fdrcert-frontier --paranoid --palomar-ready --pretty"
   }
 }

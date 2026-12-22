@@ -1,12 +1,14 @@
 import FDRCert
 
 /-!
-# VerifyAxioms — Constructive Axiom Audit for FDRCert v1.0.0
+# VerifyAxioms — Constructive Axiom Audit for FDRCert v1.1.0
 
-Every theorem in the 5-pillar certified multiple-testing, compound-`p` Support-Line local FDR,
-ordered sequential fallback, post-selection `p`-carving, and TV-ball composite-null `RIPr`
-proof tower depends strictly on `⊆ {propext, Quot.sound}` (`0` `Classical.choice`, `0` `sorryAx`,
-`0` `native_decide`, `0` `Lean.ofReduceBool`, `0` `Lean.trustCompiler`, `0` `bv_decide`, `0` `grind`).
+Every theorem in the 8-pillar certified multiple-testing, compound-`p` Support-Line local FDR,
+ordered sequential fallback, post-selection `p`-carving, TV-ball composite-null `RIPr`,
+shortlist `ETD@K`/Singleton-Rescue Pareto gate, Bayes prior-odds/soft reranking, and 2-stage
+Benjamini–Bogomolov hierarchical FDR proof tower depends strictly on `⊆ {propext, Quot.sound}`
+(`0` `Classical.choice`, `0` `sorryAx`, `0` `native_decide`, `0` `Lean.ofReduceBool`,
+`0` `Lean.trustCompiler`, `0` `bv_decide`, `0` `grind`).
 -/
 
 -- RatQ Core (5)
@@ -227,7 +229,110 @@ proof tower depends strictly on `⊆ {propext, Quot.sound}` (`0` `Classical.choi
 #guard_msgs (whitespace := lax) in
 #print axioms FDRCert.FD5.bug5b_mismatched_ab_breaks_normalization
 
--- Checkers & Golden Vectors (18)
+-- Pillar FD6: Shortlist Trust (ETD@K) & Singleton-Rescue 2D Pareto Gate (9)
+/-- info: 'FDRCert.FD6.fd6a_etd_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_etd_bounds
+
+/-- info: 'FDRCert.FD6.fd6a_shortlist_fdr_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_shortlist_fdr_bounds
+
+/-- info: 'FDRCert.FD6.fd6a_etd_fdr_duality' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_etd_fdr_duality
+
+/-- info: 'FDRCert.FD6.fd6a_etd_mono_fdr_anti' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_etd_mono_fdr_anti
+
+/-- info: 'FDRCert.FD6.fd6b_singleton_rescue_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6b_singleton_rescue_sound
+
+/-- info: 'FDRCert.FD6.fd6b_consensus_retain_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6b_consensus_retain_sound
+
+/-- info: 'FDRCert.FD6.fd6b_diffuse_noise_abstain' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6b_diffuse_noise_abstain
+
+/-- info: 'FDRCert.FD6.bug6a_uncalibrated_etd_exceeds_k' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.bug6a_uncalibrated_etd_exceeds_k
+
+/-- info: 'FDRCert.FD6.bug6b_pure_etd_drops_singleton' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.bug6b_pure_etd_drops_singleton
+
+-- Pillar FD7: Bayes Prior-Odds Transport, Binomial Thinning & Soft Reranking (9)
+/-- info: 'FDRCert.FD7.priorOddsDenom_pos' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.priorOddsDenom_pos
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_bounds
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_strict_mono' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_strict_mono
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_identity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_identity
+
+/-- info: 'FDRCert.FD7.fd7a_binomial_thinning_shrink' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_binomial_thinning_shrink
+
+/-- info: 'FDRCert.FD7.fd7b_soft_rerank_bounded_margin' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7b_soft_rerank_bounded_margin
+
+/-- info: 'FDRCert.FD7.fd7b_soft_rerank_null_invariance' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7b_soft_rerank_null_invariance
+
+/-- info: 'FDRCert.FD7.bug7a_naive_prob_scale_overflow' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.bug7a_naive_prob_scale_overflow
+
+/-- info: 'FDRCert.FD7.bug7b_unbounded_hard_filter_drops_cognate' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.bug7b_unbounded_hard_filter_drops_cognate
+
+-- Pillar FD8: 2-Stage Benjamini–Bogomolov Hierarchical Selective FDR (7)
+/-- info: 'FDRCert.FD8.fd8a_bb_level_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_level_bounds
+
+/-- info: 'FDRCert.FD8.fd8a_bb_strict_shrinkage' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_strict_shrinkage
+
+/-- info: 'FDRCert.FD8.fd8a_bb_bh_reduction' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_bh_reduction
+
+/-- info: 'FDRCert.FD8.fd8b_bb_selective_fdr_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8b_bb_selective_fdr_bound
+
+/-- info: 'FDRCert.FD8.fd8b_bb_stepup_threshold_mono' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8b_bb_stepup_threshold_mono
+
+/-- info: 'FDRCert.FD8.bug8a_unadjusted_stage2_inflates_fdr' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.bug8a_unadjusted_stage2_inflates_fdr
+
+/-- info: 'FDRCert.FD8.bug8b_overselect_family_breach' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.bug8b_overselect_family_breach
+
+-- Checkers & Golden Vectors (27)
 /-- info: 'FDRCert.Checkers.verifyFD1a_sound' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FDRCert.Checkers.verifyFD1a_sound
@@ -287,6 +392,42 @@ proof tower depends strictly on `⊆ {propext, Quot.sound}` (`0` `Classical.choi
 /-- info: 'FDRCert.Checkers.verifyFD5_sound' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FDRCert.Checkers.verifyFD5_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD6a_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD6a_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD6b_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD6b_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD6_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD6_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD7a_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD7a_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD7b_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD7b_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD7_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD7_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD8a_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD8a_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD8b_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD8b_sound
+
+/-- info: 'FDRCert.Checkers.verifyFD8_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD8_sound
 
 /-- info: 'FDRCert.Checkers.verifyFDRCertPipeline_sound' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

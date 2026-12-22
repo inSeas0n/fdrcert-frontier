@@ -1,10 +1,12 @@
-"""Three-cohort 0 B-GPU benchmark, Channel-1 audit, and 10-class red-team suite for FDRCert v1.0.0.
+"""Three-cohort 0 B-GPU benchmark, Channel-1 audit, and 14-class red-team suite for FDRCert v1.1.0.
 
 Executes:
-  - Cohort A: 30 exact synthetic stress workloads across FD1-FD5 + 4-way 50-vector golden parity
+  - Cohort A: 48 exact synthetic stress workloads across FD1-FD8 + 4-way 80-vector golden parity
   - Cohort B: Strictly read-only Channel-1 Connectome audits + Ryzen 7 9800X3D AVX-512F vs scalar
-              A/B benchmark with deduplicated clustered paired bootstrap (n_boot = 5,000)
-  - Cohort C: 10-class fail-closed adversarial red-team matrix (ATK-01..ATK-10, 0 FN / 0 FP)
+              A/B benchmark across 7 SIMD kernels with deduplicated clustered paired bootstrap
+              (n_boot = 5,000)
+  - Cohort C: 14-class fail-closed adversarial red-team matrix (ATK-01..ATK-14 + seam probes,
+              0 FN / 0 FP)
 """
 
 from __future__ import annotations
@@ -22,6 +24,12 @@ import z3
 
 from fdrcert.audits import run_all_channel1_audits
 from fdrcert.avx512_bridge import FDRCertNativeBridge, assert_bit_identical_f64
+from fdrcert.bb_hierarchical import (
+    bb_stage2_level_exact,
+    bb_two_stage_bh_exact,
+    certify_fd8a,
+    certify_fd8b,
+)
 from fdrcert.compound_sl import (
     certify_fd2a,
     certify_fd2b,
@@ -38,6 +46,12 @@ from fdrcert.ir import (
     FD4aCert,
     FD4bCert,
     FD5bCert,
+    FD6aCert,
+    FD6bCert,
+    FD7aCert,
+    FD7bCert,
+    FD8aCert,
+    FD8bCert,
 )
 from fdrcert.ordered_fallback import (
     certify_fd3a,
@@ -53,6 +67,13 @@ from fdrcert.pcarving import (
     certify_fd4b,
     verify_proposed_carving_threshold,
 )
+from fdrcert.prior_odds_rerank import (
+    certify_fd7a,
+    certify_fd7b,
+    prior_odds_ratio_exact,
+    prior_odds_shift_exact,
+    thinned_rank_exact,
+)
 from fdrcert.rat_q import MAX_SAFE_JSON_INT, format_rat_q, harmonic_q
 from fdrcert.receipts import (
     CODE_FD1A_UNCALIBRATED_FALLBACK,
@@ -63,12 +84,21 @@ from fdrcert.receipts import (
     CODE_FD3B_FALLBACK_LEAK_OR_HARMONIC_FAIL,
     CODE_FD4_PCARVING_OR_CHEBYSHEV_FAIL,
     CODE_FD5_TV_RIPR_KKT_FAIL,
+    CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL,
+    CODE_FD7_PRIOR_ODDS_OR_RERANK_FAIL,
+    CODE_FD8_BB_HIERARCHICAL_FDR_FAIL,
     CODE_SCHEMA_OR_INTEGRITY_FAIL,
     CODE_SOLVER_ZERO_TRUST_VETO,
     FDRCertError,
     verify_receipt_integrity,
 )
 from fdrcert.shims import certify_payload, certify_wbh, enforce_z3_zero_trust
+from fdrcert.shortlist_etd import (
+    certify_fd6a,
+    certify_fd6b,
+    etd_at_k_exact,
+    shortlist_fdr_exact,
+)
 from fdrcert.tv_ripr import certify_fd5a, certify_fd5b, solve_tv_ripr_exact
 from fdrcert.wbh_certified import (
     calibrated_fallback_q0,
@@ -81,7 +111,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_cohort_a_synthetic_and_parity() -> dict[str, Any]:
-    """Cohort A: 30 exact synthetic stress workloads (6/pillar) + 4-way 50-vector golden parity."""
+    """Cohort A: 48 exact synthetic stress workloads (6/pillar) + 4-way 80-vector golden parity."""
     workloads: list[dict[str, Any]] = []
 
     # FD1: 6 workloads across m in {8, 32, 128}
@@ -248,6 +278,111 @@ def run_cohort_a_synthetic_and_parity() -> dict[str, Any]:
                 }
             )
 
+    # FD6: 6 workloads (consensus, PINK1 singleton rescue, diffuse noise abstain across k in {5, 10})
+    fd6_cases = [
+        ("pink1_singleton_k10", (Fraction(34, 100),) + (Fraction(1, 100),) * 9, 10, True),
+        ("diffuse_noise_k10", (Fraction(7, 100),) * 10, 10, False),
+        (
+            "consensus_high_k10",
+            (Fraction(1, 2), Fraction(2, 5), Fraction(7, 20), Fraction(1, 5)) + (Fraction(1, 20),) * 6,
+            10,
+            True,
+        ),
+        (
+            "singleton_k5",
+            (Fraction(3, 10), Fraction(1, 50), Fraction(1, 50), Fraction(1, 50), Fraction(1, 50)),
+            5,
+            True,
+        ),
+        (
+            "diffuse_k5",
+            (Fraction(2, 25), Fraction(7, 100), Fraction(3, 50), Fraction(1, 20), Fraction(1, 20)),
+            5,
+            False,
+        ),
+        ("boundary_k5", (Fraction(1, 4),) * 5, 5, True),
+    ]
+    for label, ps_case, k_val, exp_ret in fd6_cases:
+        etd_val = etd_at_k_exact(ps_case, k_val)
+        fdr_val = shortlist_fdr_exact(ps_case, k_val)
+        assert fdr_val + etd_val / Fraction(k_val, 1) == Fraction(1, 1)
+        r6a = certify_fd6a(FD6aCert(ps=ps_case, k=k_val), fail_closed=True)
+        r6b = certify_fd6b(
+            FD6bCert(
+                ps=ps_case,
+                k=k_val,
+                tauEtd=Fraction(5, 4),
+                tauMax=Fraction(1, 4),
+                expectedRetain=exp_ret,
+            ),
+            fail_closed=True,
+        )
+        verify_receipt_integrity(r6a)
+        verify_receipt_integrity(r6b)
+        workloads.append({"id": f"FD6-{label}", "pillar": "FD6", "k": k_val, "passed": True})
+
+    # FD7: 6 workloads (prior-odds shift + binomial panel thinning + bounded soft rerank)
+    fd7_cases = [
+        ("up_prior_k372_38", Fraction(1, 100), Fraction(1, 20), 10, 372, 38, Fraction(1, 4)),
+        ("down_prior_k372_50", Fraction(1, 10), Fraction(1, 100), 25, 372, 50, Fraction(1, 2)),
+        ("identity_prior_k100", Fraction(1, 20), Fraction(1, 20), 12, 100, 100, Fraction(0, 1)),
+        ("strong_shift_k64_16", Fraction(1, 50), Fraction(1, 5), 8, 64, 16, Fraction(3, 4)),
+        ("panel_halving_k40_20", Fraction(1, 4), Fraction(1, 10), 15, 40, 20, Fraction(1, 1)),
+        ("minimal_panel_k2", Fraction(1, 3), Fraction(2, 3), 2, 2, 2, Fraction(1, 8)),
+    ]
+    for label, pi_v, pi_t, rnk, k_s, k_t, bnd in fd7_cases:
+        odds_r = prior_odds_ratio_exact(pi_v, pi_t)
+        assert prior_odds_shift_exact(Fraction(1, 5), odds_r) < prior_odds_shift_exact(Fraction(3, 5), odds_r)
+        tr = thinned_rank_exact(rnk, k_s, k_t)
+        assert Fraction(1, 1) <= tr <= Fraction(rnk, 1)
+        r7a = certify_fd7a(
+            FD7aCert(
+                p1=Fraction(1, 5),
+                p2=Fraction(3, 5),
+                r=odds_r,
+                rank=rnk,
+                kSrc=k_s,
+                kTgt=k_t,
+            ),
+            fail_closed=True,
+        )
+        r7b = certify_fd7b(
+            FD7bCert(
+                b1=Fraction(3, 2),
+                b2=Fraction(1, 2),
+                d1=bnd,
+                d2=-bnd,
+                bound=bnd,
+            ),
+            fail_closed=True,
+        )
+        verify_receipt_integrity(r7a)
+        verify_receipt_integrity(r7b)
+        workloads.append({"id": f"FD7-{label}", "pillar": "FD7", "passed": True})
+
+    # FD8: 6 workloads (2-stage Benjamini-Bogomolov hierarchical family selection)
+    fd8_cases = [
+        ("screen_2_of_10", Fraction(1, 20), 2, 10),
+        ("screen_5_of_25", Fraction(1, 10), 5, 25),
+        ("screen_1_of_20", Fraction(1, 20), 1, 20),
+        ("screen_12_of_372", Fraction(1, 20), 12, 372),
+        ("full_bh_8_of_8", Fraction(1, 20), 8, 8),
+        ("half_screen_4_of_8", Fraction(1, 10), 4, 8),
+    ]
+    for label, q_val, r_s, m_f in fd8_cases:
+        q_eff = bb_stage2_level_exact(q_val, r_s, m_f)
+        assert Fraction(0, 1) < q_eff <= q_val
+        r8a = certify_fd8a(FD8aCert(q=q_val, rSel=r_s, mFam=m_f), fail_closed=True)
+        errs = tuple(q_eff / Fraction(2, 1) for _ in range(min(r_s, 4)))
+        r8b = certify_fd8b(FD8bCert(q=q_val, rSel=r_s, mFam=m_f, famErrs=errs), fail_closed=True)
+        # Exercise exact 2-stage BH sweep on small synthetic families
+        fam_p = [[q_eff / Fraction(4, 1), Fraction(1, 2)] for _ in range(min(m_f, 12))]
+        bb_out = bb_two_stage_bh_exact(fam_p, q_val, selected_indices=list(range(min(r_s, len(fam_p)))))
+        assert bb_out["r_sel"] == min(r_s, len(fam_p))
+        verify_receipt_integrity(r8a)
+        verify_receipt_integrity(r8b)
+        workloads.append({"id": f"FD8-{label}", "pillar": "FD8", "passed": True})
+
     # 4-way exact golden vector parity
     gv_path = _REPO_ROOT / "artifacts" / "golden_vectors.json"
     sha_path = _REPO_ROOT / "artifacts" / "golden_vectors.json.sha256"
@@ -352,6 +487,30 @@ def run_cohort_b_channel1_and_simd(
     a_vec = np.ascontiguousarray(rng.uniform(0.45, 0.85, size=(batch_size,)), dtype=np.float64)
     b_vec = np.ascontiguousarray(rng.uniform(1.15, 1.85, size=(batch_size,)), dtype=np.float64)
 
+    # FD6..FD8 SoA tensors (v1.1.0)
+    k_fd6 = 32
+    probs_fd6_soa = np.ascontiguousarray(rng.uniform(0.001, 0.35, size=(k_fd6, batch_size)), dtype=np.float64)
+
+    m_fd7 = 32
+    probs_fd7_soa = np.ascontiguousarray(rng.uniform(0.01, 0.99, size=(m_fd7, batch_size)), dtype=np.float64)
+    logits_fd7_soa = np.ascontiguousarray(rng.normal(0.0, 2.0, size=(m_fd7, batch_size)), dtype=np.float64)
+    delta_fd7_soa = np.ascontiguousarray(rng.normal(0.0, 2.5, size=(m_fd7, batch_size)), dtype=np.float64)
+    odds_ratio_vec = np.ascontiguousarray(rng.uniform(0.1, 10.0, size=(batch_size,)), dtype=np.float64)
+    fd7_out_p_avx = np.empty((m_fd7, batch_size), dtype=np.float64)
+    fd7_out_l_avx = np.empty((m_fd7, batch_size), dtype=np.float64)
+    fd7_out_p_sca = np.empty((m_fd7, batch_size), dtype=np.float64)
+    fd7_out_l_sca = np.empty((m_fd7, batch_size), dtype=np.float64)
+
+    m_fd8 = 64
+    p_fd8_soa = np.ascontiguousarray(
+        np.sort(rng.uniform(0.00001, 0.5, size=(m_fd8, batch_size)), axis=0), dtype=np.float64
+    )
+    m_fam_vec = np.ascontiguousarray(rng.integers(10, 400, size=(batch_size,), dtype=np.int32))
+    r_sel_vec = np.ascontiguousarray(
+        np.maximum(1, (m_fam_vec * rng.uniform(0.05, 1.0, size=(batch_size,))).astype(np.int32)),
+        dtype=np.int32,
+    )
+
     def _bench_kernel(name: str, call_fn: Any) -> dict[str, Any]:
         # Verify 0.0-ULP bit identity first
         avx_out = call_fn("avx512")
@@ -406,6 +565,27 @@ def run_cohort_b_channel1_and_simd(
             "fd5_tv_ripr_dot",
             lambda bk: bridge.tv_ripr_dot_batch(r_soa, lr_soa, a_vec, b_vec, backend=bk),
         ),
+        "fd6_etd_pareto": _bench_kernel(
+            "fd6_etd_pareto",
+            lambda bk: bridge.fd6_etd_pareto_batch(probs_fd6_soa, 1.25, 0.25, backend=bk),
+        ),
+        "fd7_prior_odds_rerank": _bench_kernel(
+            "fd7_prior_odds_rerank",
+            lambda bk: bridge.fd7_prior_odds_rerank_batch(
+                probs_fd7_soa,
+                logits_fd7_soa,
+                delta_fd7_soa,
+                odds_ratio_vec,
+                3.0,
+                backend=bk,
+                out_shifted=fd7_out_p_avx if bk == "avx512" else fd7_out_p_sca,
+                out_reranked=fd7_out_l_avx if bk == "avx512" else fd7_out_l_sca,
+            ),
+        ),
+        "fd8_bb_stage2": _bench_kernel(
+            "fd8_bb_stage2",
+            lambda bk: bridge.fd8_bb_stage2_batch(p_fd8_soa, r_sel_vec, m_fam_vec, 0.05, backend=bk),
+        ),
     }
 
     return {
@@ -434,7 +614,7 @@ def _expect_reject(fn: Any, expected_code: str) -> tuple[bool, str]:
 
 
 def run_cohort_c_redteam() -> dict[str, Any]:
-    """Cohort C: 10-class fail-closed red-team matrix (ATK-01..ATK-10) + benign FP controls."""
+    """Cohort C: 14-class fail-closed red-team matrix (ATK-01..ATK-14) + benign FP controls."""
     attacks: list[tuple[str, str, Any]] = [
         (
             "ATK-01",
@@ -559,6 +739,48 @@ def run_cohort_c_redteam() -> dict[str, Any]:
                 fail_closed=True,
             ),
         ),
+        (
+            "ATK-11",
+            CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL,
+            lambda: certify_payload(
+                "FD6a",
+                {"ps": ["3/2", "6/5"], "k": 2},
+                fail_closed=True,
+            ),
+        ),
+        (
+            "ATK-12",
+            CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL,
+            lambda: certify_payload(
+                "FD6b",
+                {
+                    "ps": ["34/100"] + ["1/100"] * 9,
+                    "k": 10,
+                    "tauEtd": "5/4",
+                    "tauMax": "1/4",
+                    "expectedRetain": False,
+                },
+                fail_closed=True,
+            ),
+        ),
+        (
+            "ATK-13",
+            CODE_FD7_PRIOR_ODDS_OR_RERANK_FAIL,
+            lambda: certify_payload(
+                "FD7a",
+                {"p1": "1/2", "p2": "6/5", "r": "2/1", "rank": 3, "kSrc": 10, "kTgt": 5},
+                fail_closed=True,
+            ),
+        ),
+        (
+            "ATK-14",
+            CODE_FD8_BB_HIERARCHICAL_FDR_FAIL,
+            lambda: certify_payload(
+                "FD8b",
+                {"q": "1/20", "rSel": 2, "mFam": 10, "famErrs": ["1/20", "1/20"]},
+                fail_closed=True,
+            ),
+        ),
     ]
 
     # Secondary seam checks under ATK-09 & ATK-10 (float proposal, bridge, 2^53-1, key, tamper)
@@ -615,6 +837,24 @@ def run_cohort_c_redteam() -> dict[str, Any]:
                 }
             ),
         ),
+        (
+            "ATK-13b_fd7b_unbounded_rerank",
+            CODE_FD7_PRIOR_ODDS_OR_RERANK_FAIL,
+            lambda: certify_payload(
+                "FD7b",
+                {"b1": "4/5", "b2": "1/2", "d1": "-4/5", "d2": "0/1", "bound": "1/4"},
+                fail_closed=True,
+            ),
+        ),
+        (
+            "ATK-14b_fd8a_overselect_family",
+            CODE_FD8_BB_HIERARCHICAL_FDR_FAIL,
+            lambda: certify_payload(
+                "FD8a",
+                {"q": "1/20", "rSel": 12, "mFam": 10},
+                fail_closed=True,
+            ),
+        ),
     ]
 
     attack_rows: list[dict[str, Any]] = []
@@ -669,7 +909,7 @@ def run_all_benchmarks(
     }
     if write_artifact:
         out_path = _REPO_ROOT / "artifacts" / "benchmark_summary.json"
-        out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 

@@ -1,6 +1,6 @@
 """Canonical exact rational `FDRCertIR` dataclasses and strict JSON/SHA-256 ingestion.
 
-Mirrors the Lean 4.37.0 `FDRCert.Checkers` certificate structs (`FD1aCert`..`FD5bCert`)
+Mirrors the Lean 4.37.0 `FDRCert.Checkers` certificate structs (`FD1aCert`..`FD8bCert`)
 one-to-one with strict unknown-key rejection and deterministic SHA-256 fingerprinting.
 """
 
@@ -405,6 +405,168 @@ class FD5bCert:
         }
 
 
+@dataclass(frozen=True)
+class FD6aCert:
+    ps: tuple[Fraction, ...]
+    k: int
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD6aCert:
+        _validate_keys(data, frozenset({"ps", "k"}), "FD6aCert")
+        return cls(
+            ps=_parse_q_list(data["ps"], "ps"),
+            k=_nat(data, "k"),
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "k": self.k,
+            "ps": [format_rat_q(x) for x in self.ps],
+        }
+
+
+@dataclass(frozen=True)
+class FD6bCert:
+    ps: tuple[Fraction, ...]
+    k: int
+    tauEtd: Fraction
+    tauMax: Fraction
+    expectedRetain: bool
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD6bCert:
+        _validate_keys(data, frozenset({"ps", "k", "tauEtd", "tauMax", "expectedRetain"}), "FD6bCert")
+        exp_raw = data["expectedRetain"]
+        if not isinstance(exp_raw, bool):
+            raise IRSchemaError(f"Field 'expectedRetain' requires exact bool, got {type(exp_raw).__name__}")
+        return cls(
+            ps=_parse_q_list(data["ps"], "ps"),
+            k=_nat(data, "k"),
+            tauEtd=_q(data, "tauEtd"),
+            tauMax=_q(data, "tauMax"),
+            expectedRetain=exp_raw,
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "expectedRetain": self.expectedRetain,
+            "k": self.k,
+            "ps": [format_rat_q(x) for x in self.ps],
+            "tauEtd": format_rat_q(self.tauEtd),
+            "tauMax": format_rat_q(self.tauMax),
+        }
+
+
+@dataclass(frozen=True)
+class FD7aCert:
+    p1: Fraction
+    p2: Fraction
+    r: Fraction
+    rank: int
+    kSrc: int
+    kTgt: int
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD7aCert:
+        _validate_keys(data, frozenset({"p1", "p2", "r", "rank", "kSrc", "kTgt"}), "FD7aCert")
+        return cls(
+            p1=_q(data, "p1"),
+            p2=_q(data, "p2"),
+            r=_q(data, "r"),
+            rank=_nat(data, "rank"),
+            kSrc=_nat(data, "kSrc"),
+            kTgt=_nat(data, "kTgt"),
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "kSrc": self.kSrc,
+            "kTgt": self.kTgt,
+            "p1": format_rat_q(self.p1),
+            "p2": format_rat_q(self.p2),
+            "r": format_rat_q(self.r),
+            "rank": self.rank,
+        }
+
+
+@dataclass(frozen=True)
+class FD7bCert:
+    b1: Fraction
+    b2: Fraction
+    d1: Fraction
+    d2: Fraction
+    bound: Fraction
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD7bCert:
+        _validate_keys(data, frozenset({"b1", "b2", "d1", "d2", "bound"}), "FD7bCert")
+        return cls(
+            b1=_q(data, "b1"),
+            b2=_q(data, "b2"),
+            d1=_q(data, "d1"),
+            d2=_q(data, "d2"),
+            bound=_q(data, "bound"),
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "b1": format_rat_q(self.b1),
+            "b2": format_rat_q(self.b2),
+            "bound": format_rat_q(self.bound),
+            "d1": format_rat_q(self.d1),
+            "d2": format_rat_q(self.d2),
+        }
+
+
+@dataclass(frozen=True)
+class FD8aCert:
+    q: Fraction
+    rSel: int
+    mFam: int
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD8aCert:
+        _validate_keys(data, frozenset({"q", "rSel", "mFam"}), "FD8aCert")
+        return cls(
+            q=_q(data, "q"),
+            rSel=_nat(data, "rSel"),
+            mFam=_nat(data, "mFam"),
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "mFam": self.mFam,
+            "q": format_rat_q(self.q),
+            "rSel": self.rSel,
+        }
+
+
+@dataclass(frozen=True)
+class FD8bCert:
+    q: Fraction
+    rSel: int
+    mFam: int
+    famErrs: tuple[Fraction, ...]
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> FD8bCert:
+        _validate_keys(data, frozenset({"q", "rSel", "mFam", "famErrs"}), "FD8bCert")
+        return cls(
+            q=_q(data, "q"),
+            rSel=_nat(data, "rSel"),
+            mFam=_nat(data, "mFam"),
+            famErrs=_parse_q_list(data["famErrs"], "famErrs"),
+        )
+
+    def to_canonical_dict(self) -> dict[str, Any]:
+        return {
+            "famErrs": [format_rat_q(x) for x in self.famErrs],
+            "mFam": self.mFam,
+            "q": format_rat_q(self.q),
+            "rSel": self.rSel,
+        }
+
+
 FDRCertPayload = (
     FD1aCert
     | FD1bCert
@@ -416,6 +578,12 @@ FDRCertPayload = (
     | FD4bCert
     | FD5aCert
     | FD5bCert
+    | FD6aCert
+    | FD6bCert
+    | FD7aCert
+    | FD7bCert
+    | FD8aCert
+    | FD8bCert
 )
 
 PILLAR_CERT_CLASSES: dict[str, type[Any]] = {
@@ -429,6 +597,12 @@ PILLAR_CERT_CLASSES: dict[str, type[Any]] = {
     "FD4b": FD4bCert,
     "FD5a": FD5aCert,
     "FD5b": FD5bCert,
+    "FD6a": FD6aCert,
+    "FD6b": FD6bCert,
+    "FD7a": FD7aCert,
+    "FD7b": FD7bCert,
+    "FD8a": FD8aCert,
+    "FD8b": FD8bCert,
 }
 
 

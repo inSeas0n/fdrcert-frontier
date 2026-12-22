@@ -1,12 +1,12 @@
 import FDRCert
 
 /-!
-# Challenge — Palomar Day-0 Verification Target for FDRCert v1.0.0
+# Challenge — Palomar Day-0 Verification Target for FDRCert v1.1.0
 
 Single-import verification challenge pinning definitional unfoldings (`rfl`),
-31 curated headline soundness theorems across all 5 pillars (`FD1`–`FD5`),
-compositional pipeline soundness (`verifyFDRCertPipeline_sound`), all 10
-`BUG1a`–`BUG5b` constructive refutations, and strict Pure-`Init` axiom hygiene
+49 curated headline soundness theorems across all 8 pillars (`FD1`–`FD8`),
+compositional pipeline soundness (`verifyFDRCertPipeline_sound`), all 16
+`BUG1a`–`BUG8b` constructive refutations, and strict Pure-`Init` axiom hygiene
 (`⊆ {propext, Quot.sound}` — zero `Classical.choice`, zero `sorryAx`,
 zero `native_decide`, zero `Lean.ofReduceBool`, zero `Lean.trustCompiler`).
 -/
@@ -18,6 +18,9 @@ open FDRCert.FD2
 open FDRCert.FD3
 open FDRCert.FD4
 open FDRCert.FD5
+open FDRCert.FD6
+open FDRCert.FD7
+open FDRCert.FD8
 open FDRCert.Checkers
 
 /-! ### Definitional Unfoldings (`rfl`) -/
@@ -40,10 +43,22 @@ example (alpha b : RatQ) :
 example (m i : Nat) :
     harmonicFactor m i = add one (sub (harmonicQ m) (harmonicQ (m - i + 1))) := rfl
 
+example (ps : List RatQ) (k : Nat) :
+    etdAtK ps k = sumQ (ps.take k) := rfl
+
+example (ps : List RatQ) (k : Nat) (hk : 0 < k) :
+    shortlistFDR ps k hk = sub one (divNat (etdAtK ps k) k hk) := rfl
+
+example (base delta : RatQ) :
+    softRerank base delta = add base delta := rfl
+
+example (q : RatQ) (rSel mFam : Nat) (hm : 0 < mFam) :
+    bbStage2Level q rSel mFam hm = divNat (mul q (ofNat rSel)) mFam hm := rfl
+
 example (p : FDRCertPipelineCert) :
     verifyFDRCertPipeline p =
-      (verifyFD1 p.fd1 && verifyFD2 p.fd2 && verifyFD3 p.fd3 &&
-       verifyFD4 p.fd4 && verifyFD5 p.fd5) := rfl
+      (verifyFD1 p.fd1 && verifyFD2 p.fd2 && verifyFD3 p.fd3 && verifyFD4 p.fd4 &&
+       verifyFD5 p.fd5 && verifyFD6 p.fd6 && verifyFD7 p.fd7 && verifyFD8 p.fd8) := rfl
 
 /-! ### Pillar 1 (`FD1a` + `FD1b`): Certified Two-Branch Weighted Benjamini–Hochberg -/
 
@@ -244,7 +259,119 @@ example (x : FD5Cert) (h : verifyFD5 x = true) :
     le (martingaleChain x.fd5b.m0 x.fd5b.es) x.fd5b.m0 :=
   verifyFD5_sound x h
 
-/-! ### Compositional Pipeline & All 10 Refuted Failure Modes (`BUG1a`–`BUG5b`) -/
+/-! ### Pillar 6 (`FD6a` + `FD6b`): Shortlist Trust (`ETD@K`) & Singleton-Rescue 2D Pareto Gate -/
+
+example (ps : List RatQ) (k : Nat) (hp0 : ∀ p ∈ ps, le zero p) (hp1 : ∀ p ∈ ps, le p one) :
+    le zero (etdAtK ps k) ∧ le (etdAtK ps k) (ofNat k) :=
+  fd6a_etd_bounds ps k hp0 hp1
+
+example (ps : List RatQ) (k : Nat) (hk : 0 < k)
+    (hp0 : ∀ p ∈ ps, le zero p) (hp1 : ∀ p ∈ ps, le p one) :
+    le zero (shortlistFDR ps k hk) ∧ le (shortlistFDR ps k hk) one :=
+  fd6a_shortlist_fdr_bounds ps k hk hp0 hp1
+
+example (ps1 ps2 : List RatQ) (k : Nat) (hk : 0 < k) (hlt : lt (etdAtK ps1 k) (etdAtK ps2 k)) :
+    lt (shortlistFDR ps2 k hk) (shortlistFDR ps1 k hk) :=
+  fd6a_etd_mono_fdr_anti ps1 ps2 k hk hlt
+
+example (ps : List RatQ) (k : Nat) (tauEtd tauMax : RatQ)
+    (p : RatQ) (hmem : p ∈ ps.take k) (hge : le tauMax p) :
+    singletonRescueGate ps k tauEtd tauMax = true :=
+  fd6b_singleton_rescue_sound ps k tauEtd tauMax p hmem hge
+
+example (ps : List RatQ) (k : Nat) (tauEtd tauMax : RatQ)
+    (htauMax : lt zero tauMax)
+    (hetd : lt (etdAtK ps k) tauEtd)
+    (hmax : ∀ p ∈ ps.take k, lt p tauMax) :
+    singletonRescueGate ps k tauEtd tauMax = false :=
+  fd6b_diffuse_noise_abstain ps k tauEtd tauMax htauMax hetd hmax
+
+example (x : FD6Cert) (h : verifyFD6 x = true) :
+    (∃ (hk : 0 < x.fd6a.k),
+      le zero (etdAtK x.fd6a.ps x.fd6a.k) ∧
+      le (etdAtK x.fd6a.ps x.fd6a.k) (ofNat x.fd6a.k) ∧
+      le zero (shortlistFDR x.fd6a.ps x.fd6a.k hk) ∧
+      le (shortlistFDR x.fd6a.ps x.fd6a.k hk) one) ∧
+    singletonRescueGate x.fd6b.ps x.fd6b.k x.fd6b.tauEtd x.fd6b.tauMax = x.fd6b.expectedRetain :=
+  verifyFD6_sound x h
+
+/-! ### Pillar 7 (`FD7a` + `FD7b`): Bayes Prior-Odds Transport, Binomial Thinning & Soft Reranking -/
+
+example (p r : RatQ) (hp0 : le zero p) (hp1 : le p one) (hr : lt zero r) :
+    le zero (priorOddsShift p r hp0 hp1 hr) ∧ le (priorOddsShift p r hp0 hp1 hr) one :=
+  fd7a_prior_odds_bounds p r hp0 hp1 hr
+
+example (p1 p2 r : RatQ)
+    (hp10 : le zero p1) (hp11 : le p1 one)
+    (hp20 : le zero p2) (hp21 : le p2 one)
+    (hr : lt zero r) (h12 : lt p1 p2) :
+    lt (priorOddsShift p1 r hp10 hp11 hr) (priorOddsShift p2 r hp20 hp21 hr) :=
+  fd7a_prior_odds_strict_mono p1 p2 r hp10 hp11 hp20 hp21 hr h12
+
+example (p r : RatQ) (hp0 : le zero p) (hp1 : le p one) (hr : lt zero r) (hr1 : eqv r one) :
+    eqv (priorOddsShift p r hp0 hp1 hr) p :=
+  fd7a_prior_odds_identity p r hp0 hp1 hr hr1
+
+example (r K Kp : Nat) (hK : 1 < K) (hKp1 : 1 ≤ Kp) (hKpK : Kp ≤ K) (hr1 : 1 ≤ r) (hrK : r ≤ K) :
+    le one (thinnedRank r K Kp hK) ∧
+    le (thinnedRank r K Kp hK) (ofNat r) ∧
+    le (thinnedRank r K Kp hK) (ofNat Kp) :=
+  fd7a_binomial_thinning_shrink r K Kp hK hKp1 hKpK hr1 hrK
+
+example (b1 b2 d1 d2 bound : RatQ) (hd1 : le (absQ d1) bound) (hd2 : le (absQ d2) bound) :
+    le (absQ (sub (sub (softRerank b1 d1) (softRerank b2 d2)) (sub b1 b2))) (mul two bound) :=
+  fd7b_soft_rerank_bounded_margin b1 b2 d1 d2 bound hd1 hd2
+
+example (x : FD7Cert) (h : verifyFD7 x = true) :
+    (∃ (hp10 : le zero x.fd7a.p1) (hp11 : le x.fd7a.p1 one)
+       (hp20 : le zero x.fd7a.p2) (hp21 : le x.fd7a.p2 one)
+       (hr : lt zero x.fd7a.r),
+       lt (priorOddsShift x.fd7a.p1 x.fd7a.r hp10 hp11 hr)
+          (priorOddsShift x.fd7a.p2 x.fd7a.r hp20 hp21 hr)) ∧
+    le (absQ (sub (sub (softRerank x.fd7b.b1 x.fd7b.d1) (softRerank x.fd7b.b2 x.fd7b.d2))
+                  (sub x.fd7b.b1 x.fd7b.b2)))
+       (mul two x.fd7b.bound) :=
+  verifyFD7_sound x h
+
+/-! ### Pillar 8 (`FD8a` + `FD8b`): 2-Stage Benjamini–Bogomolov Hierarchical Selective FDR -/
+
+example (q : RatQ) (rSel mFam : Nat)
+    (hq0 : lt zero q) (hq1 : lt q one)
+    (hr1 : 1 ≤ rSel) (hrm : rSel ≤ mFam) (hm : 0 < mFam) :
+    lt zero (bbStage2Level q rSel mFam hm) ∧
+    le (bbStage2Level q rSel mFam hm) q ∧
+    lt (bbStage2Level q rSel mFam hm) one :=
+  fd8a_bb_level_bounds q rSel mFam hq0 hq1 hr1 hrm hm
+
+example (q : RatQ) (rSel mFam : Nat) (hq0 : lt zero q) (hrm : rSel < mFam) (hm : 0 < mFam) :
+    lt (bbStage2Level q rSel mFam hm) q :=
+  fd8a_bb_strict_shrinkage q rSel mFam hq0 hrm hm
+
+example (q : RatQ) (mFam : Nat) (hm : 0 < mFam) :
+    eqv (bbStage2Level q mFam mFam hm) q :=
+  fd8a_bb_bh_reduction q mFam hm
+
+example (q : RatQ) (rSel mFam : Nat) (famErrs : List RatQ)
+    (hq0 : le zero q) (hr : 0 < rSel) (hrm : rSel ≤ mFam) (hm : 0 < mFam)
+    (hlen : famErrs.length ≤ rSel)
+    (heach : ∀ f ∈ famErrs, le f (bbStage2Level q rSel mFam hm)) :
+    le (divNat (sumQ famErrs) rSel hr) (divNat (mul (ofNat famErrs.length) q) mFam hm) ∧
+    le (divNat (sumQ famErrs) rSel hr) q :=
+  fd8b_bb_selective_fdr_bound q rSel mFam famErrs hq0 hr hrm hm hlen heach
+
+example (q : RatQ) (rSel1 rSel2 mFam k1 k2 mG : Nat)
+    (hq0 : lt zero q) (hm : 0 < mFam) (hmg : 0 < mG)
+    (hr : rSel1 ≤ rSel2) (hk : k1 < k2) (hr1pos : 0 < rSel1) :
+    lt (bbStepupThresh q rSel1 mFam k1 mG hm hmg) (bbStepupThresh q rSel1 mFam k2 mG hm hmg) ∧
+    le (bbStepupThresh q rSel1 mFam k1 mG hm hmg) (bbStepupThresh q rSel2 mFam k1 mG hm hmg) :=
+  fd8b_bb_stepup_threshold_mono q rSel1 rSel2 mFam k1 k2 mG hq0 hm hmg hr hk hr1pos
+
+example (x : FD8Cert) (h : verifyFD8 x = true) :
+    (∃ (hm : 0 < x.fd8a.mFam), le (bbStage2Level x.fd8a.q x.fd8a.rSel x.fd8a.mFam hm) x.fd8a.q) ∧
+    (∃ (hr : 0 < x.fd8b.rSel), le (divNat (sumQ x.fd8b.famErrs) x.fd8b.rSel hr) x.fd8b.q) :=
+  verifyFD8_sound x h
+
+/-! ### Compositional 8-Pillar Pipeline & All 16 Refuted Failure Modes (`BUG1a`–`BUG8b`) -/
 
 example (p : FDRCertPipelineCert) (h : verifyFDRCertPipeline p = true) :
     le (mixtureRisk p.fd1.fd1a.c p.fd1.fd1a.fw p.fd1.fd1a.f0) p.fd1.fd1a.q ∧
@@ -260,10 +387,16 @@ example (p : FDRCertPipelineCert) (h : verifyFDRCertPipeline p = true) :
        (mul p.fd4.fd4b.alpha (dotQ (p.fd4.fd4b.nuPre ++ p.fd4.fd4b.nuSuf) (p.fd4.fd4b.fPre ++ p.fd4.fd4b.fSuf))) ∧
     eqv (sumQ p.fd5.fd5a.rU) one ∧
     le (dotQ p.fd5.fd5a.r p.fd5.fd5a.es) one ∧
-    le (martingaleChain p.fd5.fd5b.m0 p.fd5.fd5b.es) p.fd5.fd5b.m0 :=
+    le (martingaleChain p.fd5.fd5b.m0 p.fd5.fd5b.es) p.fd5.fd5b.m0 ∧
+    singletonRescueGate p.fd6.fd6b.ps p.fd6.fd6b.k p.fd6.fd6b.tauEtd p.fd6.fd6b.tauMax =
+      p.fd6.fd6b.expectedRetain ∧
+    le (absQ (sub (sub (softRerank p.fd7.fd7b.b1 p.fd7.fd7b.d1) (softRerank p.fd7.fd7b.b2 p.fd7.fd7b.d2))
+                  (sub p.fd7.fd7b.b1 p.fd7.fd7b.b2)))
+       (mul two p.fd7.fd7b.bound) ∧
+    (∃ (hr : 0 < p.fd8.fd8b.rSel), le (divNat (sumQ p.fd8.fd8b.famErrs) p.fd8.fd8b.rSel hr) p.fd8.fd8b.q) :=
   verifyFDRCertPipeline_sound p h
 
-example : goldenVectors.length = 50 := goldenVectors_count
+example : goldenVectors.length = 80 := goldenVectors_count
 example : goldenVectors.all (fun v => v.payload.verify == v.expectedVerdict) = true :=
   goldenVectors_all_match
 
@@ -277,8 +410,14 @@ example := bug4a_naive_unadjusted_alpha_breach
 example := bug4b_decreasing_density_reverses_chebyshev
 example := bug5a_unclipped_lr_breaches_tv_ball
 example := bug5b_mismatched_ab_breaks_normalization
+example := bug6a_uncalibrated_etd_exceeds_k
+example := bug6b_pure_etd_drops_singleton
+example := bug7a_naive_prob_scale_overflow
+example := bug7b_unbounded_hard_filter_drops_cognate
+example := bug8a_unadjusted_stage2_inflates_fdr
+example := bug8b_overselect_family_breach
 
-/-! ### Axiom Audit of All 31 Curated Headline Theorems (`⊆ {propext, Quot.sound}`) -/
+/-! ### Axiom Audit of All 49 Curated Headline Theorems (`⊆ {propext, Quot.sound}`) -/
 
 /-- info: 'FDRCert.FD1.fd1a_calibration_identity' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
@@ -399,6 +538,78 @@ example := bug5b_mismatched_ab_breaks_normalization
 /-- info: 'FDRCert.Checkers.verifyFD5_sound' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FDRCert.Checkers.verifyFD5_sound
+
+/-- info: 'FDRCert.FD6.fd6a_etd_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_etd_bounds
+
+/-- info: 'FDRCert.FD6.fd6a_shortlist_fdr_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_shortlist_fdr_bounds
+
+/-- info: 'FDRCert.FD6.fd6a_etd_mono_fdr_anti' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6a_etd_mono_fdr_anti
+
+/-- info: 'FDRCert.FD6.fd6b_singleton_rescue_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6b_singleton_rescue_sound
+
+/-- info: 'FDRCert.FD6.fd6b_diffuse_noise_abstain' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD6.fd6b_diffuse_noise_abstain
+
+/-- info: 'FDRCert.Checkers.verifyFD6_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD6_sound
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_bounds
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_strict_mono' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_strict_mono
+
+/-- info: 'FDRCert.FD7.fd7a_prior_odds_identity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_prior_odds_identity
+
+/-- info: 'FDRCert.FD7.fd7a_binomial_thinning_shrink' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7a_binomial_thinning_shrink
+
+/-- info: 'FDRCert.FD7.fd7b_soft_rerank_bounded_margin' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD7.fd7b_soft_rerank_bounded_margin
+
+/-- info: 'FDRCert.Checkers.verifyFD7_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD7_sound
+
+/-- info: 'FDRCert.FD8.fd8a_bb_level_bounds' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_level_bounds
+
+/-- info: 'FDRCert.FD8.fd8a_bb_strict_shrinkage' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_strict_shrinkage
+
+/-- info: 'FDRCert.FD8.fd8a_bb_bh_reduction' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8a_bb_bh_reduction
+
+/-- info: 'FDRCert.FD8.fd8b_bb_selective_fdr_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8b_bb_selective_fdr_bound
+
+/-- info: 'FDRCert.FD8.fd8b_bb_stepup_threshold_mono' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.FD8.fd8b_bb_stepup_threshold_mono
+
+/-- info: 'FDRCert.Checkers.verifyFD8_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FDRCert.Checkers.verifyFD8_sound
 
 /-- info: 'FDRCert.Checkers.verifyFDRCertPipeline_sound' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

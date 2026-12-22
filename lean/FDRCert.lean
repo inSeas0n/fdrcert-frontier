@@ -4,4 +4,7 @@ import FDRCert.FD2_CompoundSL
 import FDRCert.FD3_OrderedFallback
 import FDRCert.FD4_PCarvingSelection
 import FDRCert.FD5_TVBallRIPr
+import FDRCert.FD6_ShortlistETDPareto
+import FDRCert.FD7_PriorOddsAndSoftRerank
+import FDRCert.FD8_BenjaminiBogomolovFDR
 import FDRCert.Checkers

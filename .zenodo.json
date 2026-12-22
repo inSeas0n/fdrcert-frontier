@@ -1,10 +1,10 @@
 {
-  "title": "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection & TV-Ball RIPr Certifier",
-  "version": "1.0.0",
-  "publication_date": "2026-12-19",
+  "title": "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection, TV-Ball RIPr, Shortlist ETD@K, Prior-Odds Transport & Benjamini-Bogomolov FDR Certifier",
+  "version": "1.1.0",
+  "publication_date": "2026-12-22",
   "upload_type": "software",
   "license": "MIT",
-  "description": "Strictly CPU-only (0 B GPU), zero-float trusted-computing-base proof-carrying statistical certifier unifying calibrated two-branch weighted Benjamini-Hochberg (FD1), compound e-value and Sun-Cai subset-peeled local FDR screening (FD2), ordered sequential rejection-count and fallback procedures with exact Benjamini-Yekutieli harmonics (FD3), post-selection p-carving thresholds and Chebyshev splits (FD4), and clipped total-variation reverse information projection (TV-ball RIPr) composite-null e-variables (FD5). Features a 7-module Pure-Init Lean 4.37.0 constructive tower (199 positive / 191 public theorems, 5/5 paranoid + Palomar kernels, 0 Mathlib, 0 Classical.choice, 10/10 failing negative controls), 30/30 Z3 QF_LRA/QF_NRA checks (0 unknown), zero-FMA C11/AVX-512F acceleration (up to 11.37x at 0.0-ULP uint64 parity), 50/50 4-way cryptographic golden vectors, read-only Channel-1 operational SQLite audits (5.26x FD4 file-drawer tightening, 0 writes), and 16/16 fail-closed red-team probes. Hybrid licensing: MIT (code), CC0-1.0 (Lean proofs, golden vectors, and benchmark summaries), CC-BY-4.0 (technical report and figures in paper/). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "description": "Strictly CPU-only (0 B GPU), zero-float trusted-computing-base proof-carrying statistical certifier unifying calibrated two-branch weighted Benjamini-Hochberg (FD1), compound e-value and Sun-Cai subset-peeled local FDR screening (FD2), ordered sequential rejection-count and fallback procedures with exact Benjamini-Yekutieli harmonics (FD3), post-selection p-carving thresholds and Chebyshev splits (FD4), clipped total-variation reverse information projection (TV-ball RIPr) composite-null e-variables (FD5), label-free shortlist ETD@K/Shortlist-FDR duality and 2D Singleton-Rescue Pareto gating (FD6), exact Bayes prior-odds probability transport, binomial panel-thinning expected rank shrinkage, and bounded soft additive logit reranking (FD7), and 2-stage Benjamini-Bogomolov hierarchical selective FDR control (FD8). Features a 10-module Pure-Init Lean 4.37.0 constructive tower (254 positive / 245 public theorems, 49 Challenge / 105 VerifyAxioms pins, 5/5 paranoid + Palomar kernels, 0 Mathlib, 0 Classical.choice, 16/16 failing negative controls), 48/48 Z3 QF_LRA/QF_NRA checks (0 unknown), zero-FMA C11/AVX-512F acceleration across 7 batched kernels (up to 11.62x at 0.0-ULP uint64 parity), 80/80 4-way cryptographic golden vectors, read-only Channel-1 operational SQLite audits (0 writes), and 22/22 fail-closed red-team probes (14 primary classes + 8 seam probes, 48/48 benign). Hybrid licensing: MIT (code), CC0-1.0 (Lean proofs, golden vectors, and benchmark summaries), CC-BY-4.0 (technical report and figures in paper/). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
   "creators": [
     {
       "name": "Endres, Jordan D.",
@@ -21,6 +21,9 @@
     "selective-inference",
     "tv-ball-ripr",
     "e-values",
+    "shortlist-etd",
+    "prior-odds-transport",
+    "benjamini-bogomolov",
     "lean4",
     "z3",
     "avx-512"
@@ -35,6 +38,11 @@
       "identifier": "https://jordanendres.com",
       "relation": "isDocumentedBy",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25407628",
+      "relation": "isPartOf",
+      "scheme": "doi"
     }
   ]
 }

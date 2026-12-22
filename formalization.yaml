@@ -2,29 +2,34 @@
 version: "v0.4"
 
 project:
-  name: "FDRCert: Proof-Carrying Certified Weighted Benjamini–Hochberg, Compound-p Support-Line Local FDR, Ordered Sequential Fallback Procedures, Post-Selection p-Carving & TV-Ball Composite-Null RIPr Oracles"
+  name: "FDRCert: Proof-Carrying Certified Weighted Benjamini–Hochberg, Compound-p Support-Line Local FDR, Ordered Sequential Fallback, Post-Selection p-Carving, TV-Ball RIPr, Shortlist ETD@K, Prior-Odds Transport & Benjamini–Bogomolov FDR Oracles"
   description: >-
-    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) formalization proving all five
-    theorem families of FDRCert (FD1-FD5; 31 curated headline theorems in lean/Challenge.lean,
-    71 audited theorems in lean/VerifyAxioms.lean, 191 public constructive theorems across 7 Pure-Init
-    proof modules: RatQ, FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback,
-    FD4_PCarvingSelection, FD5_TVBallRIPr, Checkers): cleared-denominator exact rational arithmetic
-    and finite weighted-sum/harmonic algebra (RatQ); certified two-branch weighted Benjamini-Hochberg
-    calibrated fallback q^circ = (q - beta)/(1 - beta), admissible weight budgets, self-consistent
-    step-up sums, and TV-Lipschitz boundary margins (FD1a-FD1b); density-compound e-value null CDF
-    budgets, Support-Line (SL) discrete local-FDR slope optimality, subset-peeling bFDR tightening,
-    and finite-sample Prop. 3.3 inflation (FD2a-FD2b); Procedure 1 ordered rejection-count threshold
-    strict (0, 1) bounds and (i, r) monotonicity, exact recursive fallback alpha-mass conservation,
-    and arbitrary-dependence harmonic shrinkage c_i >= 1 (FD3a-FD3b); exact eps = 1/2 p-carving
-    file-drawer/winner's-curse thresholds max(b*alpha, alpha^2), additive Fisher-information split
-    conservation, and discrete Chebyshev conditional dominance for non-decreasing null densities
-    (FD4a-FD4b); and finite-alphabet TV-ball composite-null RIPr normalization, exact TV boundary
-    distance D_TV(R_U, P) = eps_0, alias-eliminated KKT complementarity, universal composite-null
-    e-validity sup_{R in B_TV} E_R[E_U] <= 1, convex-mixture closure, non-negative test
-    supermartingale monotonicity, and compositional verifyFDRCertPipeline fail-closed soundness
-    (FD5a-FD5b). Audited strictly within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx,
-    0 native_decide, 0 Lean.ofReduceBool, 0 Lean.trustCompiler) and paired with 10 failing negative
-    controls (lean/neg/neg_01..10).
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) formalization proving all eight
+    theorem families of FDRCert v1.1.0 (FD1-FD8; 49 curated headline theorems in lean/Challenge.lean,
+    105 audited theorems in lean/VerifyAxioms.lean, 245 public / 254 total constructive theorems across
+    10 Pure-Init proof modules: RatQ, FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback,
+    FD4_PCarvingSelection, FD5_TVBallRIPr, FD6_ShortlistETDPareto, FD7_PriorOddsAndSoftRerank,
+    FD8_BenjaminiBogomolovFDR, Checkers): cleared-denominator exact rational arithmetic and finite
+    weighted-sum/harmonic algebra (RatQ); certified two-branch weighted Benjamini-Hochberg calibrated
+    fallback q^circ = (q - beta)/(1 - beta), admissible weight budgets, self-consistent step-up sums,
+    and TV-Lipschitz boundary margins (FD1a-FD1b); density-compound e-value null CDF budgets,
+    Support-Line (SL) discrete local-FDR slope optimality, subset-peeling bFDR tightening, and
+    finite-sample Prop. 3.3 inflation (FD2a-FD2b); Procedure 1 ordered rejection-count threshold strict
+    (0, 1) bounds and (i, r) monotonicity, exact recursive fallback alpha-mass conservation, and
+    arbitrary-dependence harmonic shrinkage c_i >= 1 (FD3a-FD3b); exact eps = 1/2 p-carving thresholds
+    max(b*alpha, alpha^2), additive Fisher-information split conservation, and discrete Chebyshev
+    conditional dominance for non-decreasing null densities (FD4a-FD4b); finite-alphabet TV-ball
+    composite-null RIPr normalization, exact TV boundary distance D_TV(R_U, P) = eps_0, KKT
+    complementarity, universal composite-null e-validity sup_{R in B_TV} E_R[E_U] <= 1, convex-mixture
+    closure, and non-negative test supermartingale monotonicity (FD5a-FD5b); label-free shortlist trust
+    ETD@K = sum(p_j), Shortlist-FDR = 1 - ETD@K/K duality/antitonicity, and 2D Singleton-Rescue Pareto
+    gating (FD6a-FD6b); exact cleared-denominator Bayes prior-odds probability transport, binomial
+    panel-thinning expected rank shrinkage, and bounded non-elimination soft additive logit reranking
+    (FD7a-FD7b); and 2-stage Benjamini-Bogomolov hierarchical selective FDR threshold shrinkage,
+    selective error control, within-family BH step-up monotonicity, and compositional 8-pillar
+    verifyFDRCertPipeline fail-closed soundness (FD8a-FD8b). Audited strictly within {propext,
+    Quot.sound} (0 Classical.choice, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool,
+    0 Lean.trustCompiler) and paired with 16 failing negative controls (lean/neg/neg_01..16).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -55,13 +60,12 @@ sources:
     author_endorsement: "participated"
     note: >-
       Standalone proof-carrying certifier formalizing core constructive algebraic theorems from five
-      Nov 2026 statistical methodology papers: Certifying a Sufficient Gaussian Dependence Regime
-      for Learned Weighted FDR Control (arXiv:2611.33892), A Local False Discovery Rate Framework
-      for Compound p-values (arXiv:2611.24555), False Discovery Rate Control in Ordered Sequential
-      Testing: Rejection-Count and Fallback Procedures (arXiv:2611.20490), Inference after selection
-      on randomized p-values (arXiv:2611.07459), and Beyond least-favorable distribution pairs:
-      asymptotically instance-optimal robust hypothesis testing (arXiv:2611.02130); plus Palomar
-      pack convention (arXiv:2611.21749) and semantic fidelity guard (arXiv:2610.08144).
+      Nov 2026 statistical methodology papers (arXiv:2611.33892, arXiv:2611.24555, arXiv:2611.20490,
+      arXiv:2611.07459, arXiv:2611.02130) plus shortlist ETD@K calibration, Singleton-Rescue 2D Pareto
+      gating, exact Bayes prior-odds transport, bounded soft additive reranking, and 2-stage
+      Benjamini-Bogomolov hierarchical selective FDR (doi:10.64898/2026.12.10.772706; Benjamini &
+      Bogomolov 2014); plus Palomar pack convention (arXiv:2611.21749) and semantic fidelity guard
+      (arXiv:2610.08144).
 
 related_formalizations:
   - id: "https://github.com/pmhayden/passive-quantum-memory"
@@ -78,7 +82,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, Z3 QF_LRA/QF_NRA, Zero-Dep C11/AVX-512F DLL, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 16/16 negative controls, 48/48 Z3 QF_LRA/QF_NRA, Zero-Dep C11/AVX-512F DLL, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -92,14 +96,14 @@ automation:
 
 status:
   scope: >-
-    Covers 11 positive Pure-Init Lean 4.37.0 files in lean/ (7 core proof modules: RatQ,
+    Covers 14 positive Pure-Init Lean 4.37.0 files in lean/ (10 core proof modules: RatQ,
     FD1_WeightedBHCert, FD2_CompoundSL, FD3_OrderedFallback, FD4_PCarvingSelection, FD5_TVBallRIPr,
-    Checkers; plus FDRCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and
-    EmitGoldenVectors.lean; 191 public constructive theorems across modules, 71 audited in
-    VerifyAxioms.lean, 0 sorry, 0 Mathlib, 0 Classical.choice) and 10 failing negative controls
-    (lean/neg/neg_01..10). The minimal-import lean/Challenge.lean audits 31 curated headline
-    theorems across FD1-FD5 strictly within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx,
-    0 native_decide).
+    FD6_ShortlistETDPareto, FD7_PriorOddsAndSoftRerank, FD8_BenjaminiBogomolovFDR, Checkers; plus
+    FDRCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and EmitGoldenVectors.lean; 245 public /
+    254 total constructive theorems across modules, 105 audited in VerifyAxioms.lean, 0 sorry,
+    0 Mathlib, 0 Classical.choice) and 16 failing negative controls (lean/neg/neg_01..16). The
+    minimal-import lean/Challenge.lean audits 49 curated headline theorems across FD1-FD8 strictly
+    within {propext, Quot.sound} (0 Classical.choice, 0 sorryAx, 0 native_decide).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -255,6 +259,96 @@ status:
       axioms: ["propext"]
       comparator_config: "comparator.json"
     - declaration: "FDRCert.Checkers.verifyFD5_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD6.fd6a_etd_bounds"
+      file: "lean/FDRCert/FD6_ShortlistETDPareto.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD6.fd6a_shortlist_fdr_bounds"
+      file: "lean/FDRCert/FD6_ShortlistETDPareto.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD6.fd6a_etd_mono_fdr_anti"
+      file: "lean/FDRCert/FD6_ShortlistETDPareto.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD6.fd6b_singleton_rescue_sound"
+      file: "lean/FDRCert/FD6_ShortlistETDPareto.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD6.fd6b_diffuse_noise_abstain"
+      file: "lean/FDRCert/FD6_ShortlistETDPareto.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD6_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD7.fd7a_prior_odds_bounds"
+      file: "lean/FDRCert/FD7_PriorOddsAndSoftRerank.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD7.fd7a_prior_odds_strict_mono"
+      file: "lean/FDRCert/FD7_PriorOddsAndSoftRerank.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD7.fd7a_prior_odds_identity"
+      file: "lean/FDRCert/FD7_PriorOddsAndSoftRerank.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD7.fd7a_binomial_thinning_shrink"
+      file: "lean/FDRCert/FD7_PriorOddsAndSoftRerank.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD7.fd7b_soft_rerank_bounded_margin"
+      file: "lean/FDRCert/FD7_PriorOddsAndSoftRerank.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD7_sound"
+      file: "lean/FDRCert/Checkers.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD8.fd8a_bb_level_bounds"
+      file: "lean/FDRCert/FD8_BenjaminiBogomolovFDR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD8.fd8a_bb_strict_shrinkage"
+      file: "lean/FDRCert/FD8_BenjaminiBogomolovFDR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD8.fd8a_bb_bh_reduction"
+      file: "lean/FDRCert/FD8_BenjaminiBogomolovFDR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD8.fd8b_bb_selective_fdr_bound"
+      file: "lean/FDRCert/FD8_BenjaminiBogomolovFDR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.FD8.fd8b_bb_stepup_threshold_mono"
+      file: "lean/FDRCert/FD8_BenjaminiBogomolovFDR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "FDRCert.Checkers.verifyFD8_sound"
       file: "lean/FDRCert/Checkers.lean"
       sorry_count: 0
       axioms: ["propext", "Quot.sound"]

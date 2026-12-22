@@ -27,13 +27,13 @@ def test_formalization_yaml_and_comparator_digests() -> None:
     assert fdoc["status"]["lean_toolchain"] == "leanprover/lean4:v4.37.0"
     assert fdoc["status"]["sorry_count"] == 0
     assert set(fdoc["status"]["axioms"]).issubset({"propext", "Quot.sound"})
-    assert len(fdoc["status"]["main_results"]) == 31
+    assert len(fdoc["status"]["main_results"]) == 49
 
     cdoc = json.loads(COMPARATOR_JSON.read_text(encoding="utf-8"))
     assert cdoc["schema_version"] == "palomar-comparator-v1"
     assert cdoc["lake_dir"] == "lean"
     assert cdoc["challenge_file"] == "lean/Challenge.lean"
-    assert len(cdoc["theorem_names"]) == 31
+    assert len(cdoc["theorem_names"]) == 49
     assert cdoc["paranoid_kernel_receipt"]["kernels_passed"] == [
         "con-leche",
         "con-ron",
@@ -86,9 +86,9 @@ def test_palomar_five_kernels_under_90_seconds() -> None:
         assert payload["duration_ms"] < 90_000
         assert repo_entry["lean_lexical_clean"] is True
         assert repo_entry["palomar_ready"] is True
-        assert repo_entry["lean_pos_files"] == 11
-        assert repo_entry["lean_neg_files"] == 10
-        assert repo_entry["lean_pos_theorems"] >= 50
+        assert repo_entry["lean_pos_files"] == 14
+        assert repo_entry["lean_neg_files"] == 16
+        assert repo_entry["lean_pos_theorems"] >= 80
         assert repo_entry["kernels_passed"] == [
             "con-leche",
             "con-ron",
@@ -96,7 +96,7 @@ def test_palomar_five_kernels_under_90_seconds() -> None:
             "leanchecker-paranoid",
             "nanoda_bin",
         ]
-        assert repo_entry["paranoid_theorems_checked"] >= 30
+        assert repo_entry["paranoid_theorems_checked"] >= 49
         return
 
     # Portable fallback on public CI runners without local agy-verify.exe:

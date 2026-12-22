@@ -10,7 +10,7 @@ from typing import Any
 from fdrcert.ir import canonical_json
 from fdrcert.rat_q import format_rat_q
 
-# Canonical fail-closed red-team rejection codes (ATK-01 .. ATK-10)
+# Canonical fail-closed red-team rejection codes (ATK-01 .. ATK-14)
 CODE_FD1A_UNCALIBRATED_FALLBACK = "FD1A_UNCALIBRATED_FALLBACK"
 CODE_FD1B_WEIGHT_BUDGET_OR_TV_FAIL = "FD1B_WEIGHT_BUDGET_OR_TV_FAIL"
 CODE_FD2A_COMPOUND_E_BUDGET_BREACH = "FD2A_COMPOUND_E_BUDGET_BREACH"
@@ -19,6 +19,9 @@ CODE_FD3A_ORDERED_THRESHOLD_BREACH = "FD3A_ORDERED_THRESHOLD_BREACH"
 CODE_FD3B_FALLBACK_LEAK_OR_HARMONIC_FAIL = "FD3B_FALLBACK_LEAK_OR_HARMONIC_FAIL"
 CODE_FD4_PCARVING_OR_CHEBYSHEV_FAIL = "FD4_PCARVING_OR_CHEBYSHEV_FAIL"
 CODE_FD5_TV_RIPR_KKT_FAIL = "FD5_TV_RIPR_KKT_FAIL"
+CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL = "FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL"
+CODE_FD7_PRIOR_ODDS_OR_RERANK_FAIL = "FD7_PRIOR_ODDS_OR_RERANK_FAIL"
+CODE_FD8_BB_HIERARCHICAL_FDR_FAIL = "FD8_BB_HIERARCHICAL_FDR_FAIL"
 CODE_SOLVER_ZERO_TRUST_VETO = "SOLVER_ZERO_TRUST_VETO"
 CODE_SCHEMA_OR_INTEGRITY_FAIL = "SCHEMA_OR_INTEGRITY_FAIL"
 
@@ -77,6 +80,41 @@ KERNEL_THEOREMS_BY_PILLAR: dict[str, tuple[str, ...]] = {
         "FDRCert.FD5.fd5b_supermartingale_chain",
         "FDRCert.Checkers.verifyFD5b_sound",
     ),
+    "FD6a": (
+        "FDRCert.FD6.fd6a_etd_bounds",
+        "FDRCert.FD6.fd6a_shortlist_fdr_bounds",
+        "FDRCert.FD6.fd6a_etd_fdr_duality",
+        "FDRCert.FD6.fd6a_etd_mono_fdr_anti",
+        "FDRCert.Checkers.verifyFD6a_sound",
+    ),
+    "FD6b": (
+        "FDRCert.FD6.fd6b_singleton_rescue_sound",
+        "FDRCert.FD6.fd6b_diffuse_noise_abstain",
+        "FDRCert.Checkers.verifyFD6b_sound",
+    ),
+    "FD7a": (
+        "FDRCert.FD7.fd7a_prior_odds_bounds",
+        "FDRCert.FD7.fd7a_prior_odds_strict_mono",
+        "FDRCert.FD7.fd7a_prior_odds_identity",
+        "FDRCert.FD7.fd7a_binomial_thinning_shrink",
+        "FDRCert.Checkers.verifyFD7a_sound",
+    ),
+    "FD7b": (
+        "FDRCert.FD7.fd7b_soft_rerank_bounded_margin",
+        "FDRCert.FD7.fd7b_soft_rerank_null_invariance",
+        "FDRCert.Checkers.verifyFD7b_sound",
+    ),
+    "FD8a": (
+        "FDRCert.FD8.fd8a_bb_level_bounds",
+        "FDRCert.FD8.fd8a_bb_strict_shrinkage",
+        "FDRCert.FD8.fd8a_bb_bh_reduction",
+        "FDRCert.Checkers.verifyFD8a_sound",
+    ),
+    "FD8b": (
+        "FDRCert.FD8.fd8b_bb_selective_fdr_bound",
+        "FDRCert.FD8.fd8b_bb_stepup_threshold_mono",
+        "FDRCert.Checkers.verifyFD8b_sound",
+    ),
 }
 
 ANALYTIC_BRIDGES_BY_PILLAR: dict[str, tuple[str, ...]] = {
@@ -96,6 +134,30 @@ ANALYTIC_BRIDGES_BY_PILLAR: dict[str, tuple[str, ...]] = {
     "FD4b": ("arXiv:2611.07459 Lem. 2 / Thm. 12 asymptotic pointwise-uniform p-thinning convergence",),
     "FD5a": ("arXiv:2611.02130 Lem. 2.4 asymptotic KL growth-rate optimality of M_n^CK",),
     "FD5b": ("arXiv:2611.02130 Lem. 2.4 asymptotic KL growth-rate optimality of M_n^CK",),
+    "FD6a": (
+        "doi:10.64898/2026.12.10.772706 LCB-logistic empirical probability calibration on "
+        "held-out experimental benchmarks (finite shortlist expectations exact)",
+    ),
+    "FD6b": (
+        "doi:10.64898/2026.12.10.772706 2D Singleton-Rescue Pareto operating point calibration "
+        "on rare narrow-specificity targets",
+    ),
+    "FD7a": (
+        "doi:10.64898/2026.12.10.772706 invariant likelihood-ratio assumption under prior-shift "
+        "transport and exchangeable binomial panel thinning",
+    ),
+    "FD7b": (
+        "doi:10.64898/2026.12.10.772706 contextual prior log-odds calibration & mechanistic "
+        "null-control validity",
+    ),
+    "FD8a": (
+        "Benjamini-Bogomolov (2014) & doi:10.64898/2026.12.10.772706 Stage-1 family selection "
+        "independence/PRDS regularity for selective FDR control",
+    ),
+    "FD8b": (
+        "Benjamini-Bogomolov (2014) & doi:10.64898/2026.12.10.772706 within-family BH PRDS "
+        "validity conditional on Stage-1 family selection",
+    ),
 }
 
 

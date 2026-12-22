@@ -1,8 +1,9 @@
-"""Law 5A1 drop-in decision shims and zero-trust solver enforcement for FDRCert v1.0.0.
+"""Law 5A1 drop-in decision shims and zero-trust solver enforcement for FDRCert v1.1.0.
 
-Wraps untrusted proposal callables across all 5 pillars (`@certify_wbh`, `@certify_compound_sl`,
-`@certify_ordered_fallback`, `@certify_pcarving`, `@certify_tv_ripr`) so invalid proposals fail
-closed with `FDRCertError` and certified calls attach a tamper-evident `FDRCertReceipt`.
+Wraps untrusted proposal callables across all 8 pillars (`@certify_wbh`, `@certify_compound_sl`,
+`@certify_ordered_fallback`, `@certify_pcarving`, `@certify_tv_ripr`, `@certify_shortlist_etd`,
+`@certify_prior_odds_rerank`, `@certify_bb_hierarchical`) so invalid proposals fail closed with
+`FDRCertError` and certified calls attach a tamper-evident `FDRCertReceipt`.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from typing import Any, cast
 
 import z3
 
+from fdrcert.bb_hierarchical import certify_fd8a, certify_fd8b
 from fdrcert.compound_sl import certify_fd2a, certify_fd2b
 from fdrcert.ir import (
     FD1aCert,
@@ -25,11 +27,18 @@ from fdrcert.ir import (
     FD4bCert,
     FD5aCert,
     FD5bCert,
+    FD6aCert,
+    FD6bCert,
+    FD7aCert,
+    FD7bCert,
+    FD8aCert,
+    FD8bCert,
     IRSchemaError,
     parse_pillar_payload,
 )
 from fdrcert.ordered_fallback import certify_fd3a, certify_fd3b
 from fdrcert.pcarving import certify_fd4a, certify_fd4b
+from fdrcert.prior_odds_rerank import certify_fd7a, certify_fd7b
 from fdrcert.rat_q import RatQError
 from fdrcert.receipts import (
     CODE_SCHEMA_OR_INTEGRITY_FAIL,
@@ -37,6 +46,7 @@ from fdrcert.receipts import (
     FDRCertError,
     FDRCertReceipt,
 )
+from fdrcert.shortlist_etd import certify_fd6a, certify_fd6b
 from fdrcert.tv_ripr import certify_fd5a, certify_fd5b
 from fdrcert.wbh_certified import certify_fd1a, certify_fd1b
 
@@ -61,7 +71,7 @@ def certify_payload(
     *,
     fail_closed: bool = False,
 ) -> FDRCertReceipt:
-    """Unified fail-closed certification dispatcher across all 10 sub-pillars (`FD1a`-`FD5b`)."""
+    """Unified fail-closed certification dispatcher across all 16 sub-pillars (`FD1a`-`FD8b`)."""
     try:
         cert = parse_pillar_payload(pillar, payload) if isinstance(payload, dict) else payload
     except (IRSchemaError, RatQError) as exc:
@@ -89,6 +99,18 @@ def certify_payload(
         return certify_fd5a(cert, fail_closed=fail_closed)
     if isinstance(cert, FD5bCert):
         return certify_fd5b(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD6aCert):
+        return certify_fd6a(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD6bCert):
+        return certify_fd6b(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD7aCert):
+        return certify_fd7a(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD7bCert):
+        return certify_fd7b(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD8aCert):
+        return certify_fd8a(cert, fail_closed=fail_closed)
+    if isinstance(cert, FD8bCert):
+        return certify_fd8b(cert, fail_closed=fail_closed)
     raise FDRCertError(
         CODE_SCHEMA_OR_INTEGRITY_FAIL,
         f"Unsupported certificate payload type: {type(cert).__name__}",
@@ -152,4 +174,25 @@ def certify_tv_ripr(pillar: str = "FD5a") -> Callable[[Callable[..., Any]], Call
     """Law 5A1 drop-in decision shim for FD5 TV-ball composite-null RIPr (`FD5a` or `FD5b`)."""
     if pillar not in {"FD5a", "FD5b"}:
         raise ValueError(f"certify_tv_ripr requires pillar in {{'FD5a', 'FD5b'}}, got {pillar!r}")
+    return _make_shim(pillar)
+
+
+def certify_shortlist_etd(pillar: str = "FD6b") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Law 5A1 drop-in decision shim for FD6 Shortlist ETD@K & Singleton-Rescue (`FD6a` or `FD6b`)."""
+    if pillar not in {"FD6a", "FD6b"}:
+        raise ValueError(f"certify_shortlist_etd requires pillar in {{'FD6a', 'FD6b'}}, got {pillar!r}")
+    return _make_shim(pillar)
+
+
+def certify_prior_odds_rerank(pillar: str = "FD7a") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Law 5A1 drop-in decision shim for FD7 Bayes prior-odds & soft reranking (`FD7a` or `FD7b`)."""
+    if pillar not in {"FD7a", "FD7b"}:
+        raise ValueError(f"certify_prior_odds_rerank requires pillar in {{'FD7a', 'FD7b'}}, got {pillar!r}")
+    return _make_shim(pillar)
+
+
+def certify_bb_hierarchical(pillar: str = "FD8b") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Law 5A1 drop-in decision shim for FD8 2-stage Benjamini-Bogomolov FDR (`FD8a` or `FD8b`)."""
+    if pillar not in {"FD8a", "FD8b"}:
+        raise ValueError(f"certify_bb_hierarchical requires pillar in {{'FD8a', 'FD8b'}}, got {pillar!r}")
     return _make_shim(pillar)

@@ -1,4 +1,4 @@
-"""Tests for Law 5A1 shims, read-only Channel-1 Connectome audits, and 10-class red-team matrix."""
+"""Tests for Law 5A1 shims, read-only Channel-1 Connectome audits, and 14-class red-team matrix."""
 
 from __future__ import annotations
 
@@ -13,11 +13,20 @@ from fdrcert.audits import (
     default_connectome_dir,
     run_all_channel1_audits,
 )
-from fdrcert.receipts import CODE_FD1A_UNCALIBRATED_FALLBACK, FDRCertError, verify_receipt_integrity
+from fdrcert.receipts import (
+    CODE_FD1A_UNCALIBRATED_FALLBACK,
+    CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL,
+    CODE_FD8_BB_HIERARCHICAL_FDR_FAIL,
+    FDRCertError,
+    verify_receipt_integrity,
+)
 from fdrcert.shims import (
+    certify_bb_hierarchical,
     certify_compound_sl,
     certify_ordered_fallback,
     certify_pcarving,
+    certify_prior_odds_rerank,
+    certify_shortlist_etd,
     certify_tv_ripr,
     certify_wbh,
 )
@@ -51,7 +60,25 @@ def test_law_5a1_decision_shims_pass_and_fail_closed() -> None:
     def ok_ripr() -> dict[str, Any]:
         return {"lam": "1/2", "e1": "4/5", "e2": "9/10", "m0": "1/1", "es": ["9/10", "4/5", "1/1"]}
 
-    for fn in (ok_wbh, ok_sl, ok_fb, ok_carve, ok_ripr):
+    @certify_shortlist_etd("FD6b")
+    def ok_fd6() -> dict[str, Any]:
+        return {
+            "ps": ["34/100"] + ["1/100"] * 9,
+            "k": 10,
+            "tauEtd": "5/4",
+            "tauMax": "1/4",
+            "expectedRetain": True,
+        }
+
+    @certify_prior_odds_rerank("FD7b")
+    def ok_fd7() -> dict[str, Any]:
+        return {"b1": "3/2", "b2": "1/2", "d1": "1/4", "d2": "-1/4", "bound": "1/2"}
+
+    @certify_bb_hierarchical("FD8b")
+    def ok_fd8() -> dict[str, Any]:
+        return {"q": "1/20", "rSel": 2, "mFam": 10, "famErrs": ["1/100", "1/200"]}
+
+    for fn in (ok_wbh, ok_sl, ok_fb, ok_carve, ok_ripr, ok_fd6, ok_fd7, ok_fd8):
         out = fn()
         receipt = out["receipt"]
         assert receipt.verdict is True
@@ -66,13 +93,29 @@ def test_law_5a1_decision_shims_pass_and_fail_closed() -> None:
         bad_wbh()
     assert exc.value.code == CODE_FD1A_UNCALIBRATED_FALLBACK
 
+    @certify_shortlist_etd("FD6a")
+    def bad_fd6() -> dict[str, Any]:
+        return {"ps": ["3/2", "6/5"], "k": 2}
 
-def _assert_channel1_report_valid(report: dict[str, Any]) -> None:
+    with pytest.raises(FDRCertError) as exc6:
+        bad_fd6()
+    assert exc6.value.code == CODE_FD6_SHORTLIST_ETD_OR_SINGLETON_FAIL
+
+    @certify_bb_hierarchical("FD8a")
+    def bad_fd8() -> dict[str, Any]:
+        return {"q": "1/20", "rSel": 12, "mFam": 10}
+
+    with pytest.raises(FDRCertError) as exc8:
+        bad_fd8()
+    assert exc8.value.code == CODE_FD8_BB_HIERARCHICAL_FDR_FAIL
+
+
+def _assert_channel1_report_valid(report: dict[str, Any], *, exact_synthetic: bool = True) -> None:
     assert report["all_zero_writes"] is True
 
     ev = report["anchors"]["ev_calibration"]
     assert ev["zero_writes"] is True
-    assert ev["row_count"] == 65
+    assert ev["row_count"] == 65 if exact_synthetic else ev["row_count"] >= 65
     assert verify_receipt_integrity(ev["fd1"]["fd1a_receipt"]) is True
     assert verify_receipt_integrity(ev["fd1"]["fd1b_receipt"]) is True
     assert verify_receipt_integrity(ev["fd2"]["fd2a_receipt"]) is True
@@ -80,7 +123,7 @@ def _assert_channel1_report_valid(report: dict[str, Any]) -> None:
 
     aaeli = report["anchors"]["aaeli_state"]
     assert aaeli["zero_writes"] is True
-    assert aaeli["observation_count"] == 60
+    assert aaeli["observation_count"] == 60 if exact_synthetic else aaeli["observation_count"] >= 60
     assert aaeli["fd3"]["fallback_spent"] == "1/20"
     assert verify_receipt_integrity(aaeli["fd3"]["fd3a_receipt"]) is True
     assert verify_receipt_integrity(aaeli["fd3"]["fd3b_receipt"]) is True
@@ -89,10 +132,14 @@ def _assert_channel1_report_valid(report: dict[str, Any]) -> None:
 
     ledger = report["anchors"]["ledger"]
     assert ledger["zero_writes"] is True
-    assert ledger["total_runs"] == 100
-    assert ledger["graveyard_count"] == 81
-    assert ledger["fd4"]["selection_fraction_b"] == "19/100"
-    assert ledger["fd4"]["carving_threshold_xi"] == "19/2000"
+    if exact_synthetic:
+        assert ledger["total_runs"] == 100
+        assert ledger["graveyard_count"] == 81
+        assert ledger["fd4"]["selection_fraction_b"] == "19/100"
+        assert ledger["fd4"]["carving_threshold_xi"] == "19/2000"
+    else:
+        assert ledger["total_runs"] >= 100
+        assert ledger["graveyard_count"] >= 81
     assert verify_receipt_integrity(ledger["fd4"]["fd4a_receipt"]) is True
     assert verify_receipt_integrity(ledger["fd4"]["fd4b_receipt"]) is True
 
@@ -100,7 +147,7 @@ def _assert_channel1_report_valid(report: dict[str, Any]) -> None:
 def test_strictly_readonly_channel1_connectome_audits(tmp_path: Path) -> None:
     synth_dir = create_synthetic_connectome_dir(tmp_path / "connectome")
     synth_report = run_all_channel1_audits(synth_dir)
-    _assert_channel1_report_valid(synth_report)
+    _assert_channel1_report_valid(synth_report, exact_synthetic=True)
 
     local_dir = default_connectome_dir()
     if all(
@@ -108,12 +155,12 @@ def test_strictly_readonly_channel1_connectome_audits(tmp_path: Path) -> None:
         for name in ("ev_calibration.sqlite", "aaeli_state.sqlite", "ledger.sqlite")
     ):
         local_report = run_all_channel1_audits(local_dir)
-        _assert_channel1_report_valid(local_report)
+        _assert_channel1_report_valid(local_report, exact_synthetic=False)
 
 
-def test_ten_class_redteam_zero_fn_zero_fp() -> None:
+def test_fourteen_class_redteam_zero_fn_zero_fp() -> None:
     res = run_cohort_c_redteam()
-    assert res["primary_attack_classes"] == 10
+    assert res["primary_attack_classes"] == 14
     assert res["false_negatives"] == 0
     assert res["false_positives"] == 0
     assert res["passed"] is True

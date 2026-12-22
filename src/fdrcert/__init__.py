@@ -1,4 +1,4 @@
-"""FDRCert v1.0.0 — Proof-Carrying Multiple-Testing, p-Carving & TV-Ball RIPr Certifier."""
+"""FDRCert v1.1.0 — Proof-Carrying Multiple-Testing, Shortlist Trust, p-Carving & TV-Ball RIPr Certifier."""
 
 from fdrcert.audits import (
     audit_aaeli_state,
@@ -7,6 +7,15 @@ from fdrcert.audits import (
     run_all_channel1_audits,
 )
 from fdrcert.avx512_bridge import FDRCertNativeBridge, assert_bit_identical_f64
+from fdrcert.bb_hierarchical import (
+    bb_stage2_level_exact,
+    bb_stepup_threshold_exact,
+    bb_two_stage_bh_exact,
+    certify_fd8a,
+    certify_fd8b,
+    verify_fd8a,
+    verify_fd8b,
+)
 from fdrcert.compound_sl import (
     certify_fd2a,
     certify_fd2b,
@@ -27,6 +36,12 @@ from fdrcert.ir import (
     FD4bCert,
     FD5aCert,
     FD5bCert,
+    FD6aCert,
+    FD6bCert,
+    FD7aCert,
+    FD7bCert,
+    FD8aCert,
+    FD8bCert,
     IRSchemaError,
     parse_pillar_payload,
 )
@@ -48,6 +63,16 @@ from fdrcert.pcarving import (
     verify_fd4b,
     verify_proposed_carving_threshold,
 )
+from fdrcert.prior_odds_rerank import (
+    certify_fd7a,
+    certify_fd7b,
+    prior_odds_ratio_exact,
+    prior_odds_shift_exact,
+    soft_rerank_exact,
+    thinned_rank_exact,
+    verify_fd7a,
+    verify_fd7b,
+)
 from fdrcert.rat_q import (
     MAX_SAFE_JSON_INT,
     RatQError,
@@ -61,13 +86,25 @@ from fdrcert.receipts import (
     verify_receipt_integrity,
 )
 from fdrcert.shims import (
+    certify_bb_hierarchical,
     certify_compound_sl,
     certify_ordered_fallback,
     certify_payload,
     certify_pcarving,
+    certify_prior_odds_rerank,
+    certify_shortlist_etd,
     certify_tv_ripr,
     certify_wbh,
     enforce_z3_zero_trust,
+)
+from fdrcert.shortlist_etd import (
+    certify_fd6a,
+    certify_fd6b,
+    etd_at_k_exact,
+    shortlist_fdr_exact,
+    singleton_rescue_gate_exact,
+    verify_fd6a,
+    verify_fd6b,
 )
 from fdrcert.tv_ripr import (
     certify_fd5a,
@@ -85,7 +122,7 @@ from fdrcert.wbh_certified import (
     wbh_stepup_exact,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "FD1aCert",
@@ -98,6 +135,12 @@ __all__ = [
     "FD4bCert",
     "FD5aCert",
     "FD5bCert",
+    "FD6aCert",
+    "FD6bCert",
+    "FD7aCert",
+    "FD7bCert",
+    "FD8aCert",
+    "FD8bCert",
     "FDRCertError",
     "FDRCertNativeBridge",
     "FDRCertReceipt",
@@ -109,8 +152,12 @@ __all__ = [
     "audit_aaeli_state",
     "audit_ev_calibration",
     "audit_ledger",
+    "bb_stage2_level_exact",
+    "bb_stepup_threshold_exact",
+    "bb_two_stage_bh_exact",
     "calibrated_fallback_q0",
     "carving_threshold_exact",
+    "certify_bb_hierarchical",
     "certify_compound_sl",
     "certify_fd1a",
     "certify_fd1b",
@@ -122,13 +169,22 @@ __all__ = [
     "certify_fd4b",
     "certify_fd5a",
     "certify_fd5b",
+    "certify_fd6a",
+    "certify_fd6b",
+    "certify_fd7a",
+    "certify_fd7b",
+    "certify_fd8a",
+    "certify_fd8b",
     "certify_ordered_fallback",
     "certify_payload",
     "certify_pcarving",
+    "certify_prior_odds_rerank",
+    "certify_shortlist_etd",
     "certify_tv_ripr",
     "certify_wbh",
     "compute_sl_rejection_exact",
     "enforce_z3_zero_trust",
+    "etd_at_k_exact",
     "fallback_levels_exact",
     "format_rat_q",
     "harmonic_factor_exact",
@@ -136,10 +192,16 @@ __all__ = [
     "parse_pillar_payload",
     "parse_rat_q",
     "peeled_bfdr_exact",
+    "prior_odds_ratio_exact",
+    "prior_odds_shift_exact",
     "proc1_threshold_exact",
     "prop33_inflation_exact",
     "run_all_channel1_audits",
+    "shortlist_fdr_exact",
+    "singleton_rescue_gate_exact",
+    "soft_rerank_exact",
     "solve_tv_ripr_exact",
+    "thinned_rank_exact",
     "verify_fallback_trace_exact",
     "verify_fd1a",
     "verify_fd1b",
@@ -151,6 +213,12 @@ __all__ = [
     "verify_fd4b",
     "verify_fd5a",
     "verify_fd5b",
+    "verify_fd6a",
+    "verify_fd6b",
+    "verify_fd7a",
+    "verify_fd7b",
+    "verify_fd8a",
+    "verify_fd8b",
     "verify_proposed_carving_threshold",
     "verify_receipt_integrity",
     "wbh_stepup_exact",

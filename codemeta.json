@@ -1,16 +1,16 @@
 {
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
-  "name": "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection & TV-Ball RIPr Certifier",
-  "version": "1.0.0",
-  "datePublished": "2026-12-19",
-  "dateModified": "2026-12-19",
+  "name": "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection, TV-Ball RIPr, Shortlist ETD@K, Prior-Odds Transport & Benjamini-Bogomolov FDR Certifier",
+  "version": "1.1.0",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
   "license": [
     "https://spdx.org/licenses/MIT",
     "https://spdx.org/licenses/CC0-1.0",
     "https://spdx.org/licenses/CC-BY-4.0"
   ],
-  "identifier": "https://doi.org/10.5281/zenodo.25407629",
+  "identifier": "https://doi.org/10.5281/zenodo.25407628",
   "codeRepository": "https://github.com/inSeas0n/fdrcert-frontier",
   "url": "https://jordanendres.com",
   "programmingLanguage": [
@@ -37,9 +37,12 @@
     "selective-inference",
     "tv-ball-ripr",
     "e-values",
+    "shortlist-etd",
+    "prior-odds-transport",
+    "benjamini-bogomolov",
     "lean4",
     "z3",
     "avx-512"
   ],
-  "description": "Proof-carrying exact rational certifier for weighted Benjamini-Hochberg, compound local FDR, ordered sequential fallback, post-selection p-carving, and TV-ball RIPr composite-null e-variables (Pure-Init Lean 4.37.0, Z3, C11/AVX-512F)."
+  "description": "Proof-carrying exact rational certifier for weighted Benjamini-Hochberg, compound local FDR, ordered sequential fallback, post-selection p-carving, TV-ball RIPr composite-null e-variables, shortlist ETD@K/Singleton-Rescue Pareto gating, Bayes prior-odds/soft reranking, and 2-stage Benjamini-Bogomolov hierarchical FDR (Pure-Init Lean 4.37.0, Z3, C11/AVX-512F)."
 }

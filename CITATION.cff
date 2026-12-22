@@ -1,16 +1,16 @@
 cff-version: 1.2.0
 message: "If you use FDRCert in research or software, please cite it using this metadata."
-title: "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection & TV-Ball RIPr Certifier"
-version: "1.0.0"
-date-released: "2026-12-19"
-doi: "10.5281/zenodo.25407629"
+title: "FDRCert: Proof-Carrying Weighted Benjamini-Hochberg, Compound Local FDR, Ordered Fallback, P-Carving Selection, TV-Ball RIPr, Shortlist ETD@K, Prior-Odds Transport & Benjamini-Bogomolov FDR Certifier"
+version: "1.1.0"
+date-released: "2026-12-22"
+doi: "10.5281/zenodo.25407628"
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25407629"
-    description: "Zenodo archival DOI for v1.0.0"
   - type: doi
     value: "10.5281/zenodo.25407628"
     description: "Zenodo concept DOI representing all versions (latest release)"
+  - type: doi
+    value: "10.5281/zenodo.25407629"
+    description: "Zenodo archival DOI for v1.0.0"
 type: software
 license:
   - MIT
@@ -33,19 +33,27 @@ keywords:
   - selective-inference
   - tv-ball-ripr
   - e-values
+  - shortlist-etd
+  - prior-odds-transport
+  - benjamini-bogomolov
   - lean4
   - z3
   - avx-512
 abstract: >-
   FDRCert is a strictly CPU-only (0 B GPU), zero-float trusted-computing-base
   proof-carrying certifier for adaptive multiple testing, post-selection
-  inference, and robust composite hypothesis testing across five exact rational
-  theorem families: two-branch weighted Benjamini-Hochberg calibration (FD1),
-  compound e-value and Sun-Cai subset-peeled local FDR screening (FD2), ordered
-  sequential rejection-count and fallback procedures with exact harmonic
-  penalties (FD3), randomized p-carving file-drawer thresholding and Chebyshev
-  splits (FD4), and clipped TV-ball reverse information projection (RIPr)
-  composite-null e-variables (FD5). It unites a 7-module Pure-Init Lean 4.37.0
-  constructive proof tower with 5-kernel Palomar audit artifacts, a 30/30 Z3
+  inference, shortlist calibration, and hierarchical/robust hypothesis testing
+  across eight exact rational theorem families: two-branch weighted
+  Benjamini-Hochberg calibration (FD1), compound e-value and Sun-Cai
+  subset-peeled local FDR screening (FD2), ordered sequential rejection-count
+  and fallback procedures with exact harmonic penalties (FD3), randomized
+  p-carving file-drawer thresholding and Chebyshev splits (FD4), clipped
+  TV-ball reverse information projection (RIPr) composite-null e-variables
+  (FD5), label-free shortlist ETD@K/Shortlist-FDR duality and 2D
+  Singleton-Rescue Pareto gating (FD6), exact Bayes prior-odds probability
+  transport, binomial panel-thinning expected rank shrinkage, and bounded soft
+  additive logit reranking (FD7), and 2-stage Benjamini-Bogomolov hierarchical
+  selective FDR control (FD8). It unites a 10-module Pure-Init Lean 4.37.0
+  constructive proof tower with 5-kernel Palomar audit artifacts, a 48/48 Z3
   QF_LRA/QF_NRA symbolic verifier, and a zero-dependency zero-FMA C11/AVX-512F
-  engine locked by 50/50 4-way cryptographic golden vectors.
+  engine locked by 80/80 4-way cryptographic golden vectors.

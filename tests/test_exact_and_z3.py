@@ -1,4 +1,4 @@
-"""Tests for 30/30 Z3 symbolic verification, exact RatQ engines, RIPr solver, and bridge quarantine."""
+"""Tests for 48/48 Z3 verification, exact RatQ engines (FD1-FD8), RIPr solver, and bridge quarantine."""
 
 from __future__ import annotations
 
@@ -8,10 +8,21 @@ import pytest
 import z3
 from proofs.symbolic.verify_fdrcert_z3 import run_all_z3_checks
 
+from fdrcert.bb_hierarchical import (
+    bb_stage2_level_exact,
+    bb_stepup_threshold_exact,
+    bb_two_stage_bh_exact,
+)
 from fdrcert.compound_sl import compute_sl_rejection_exact, peeled_bfdr_exact, prop33_inflation_exact
 from fdrcert.ir import FD1aCert
 from fdrcert.ordered_fallback import fallback_levels_exact, harmonic_factor_exact, proc1_threshold_exact
 from fdrcert.pcarving import carving_threshold_exact
+from fdrcert.prior_odds_rerank import (
+    prior_odds_ratio_exact,
+    prior_odds_shift_exact,
+    soft_rerank_exact,
+    thinned_rank_exact,
+)
 from fdrcert.rat_q import MAX_SAFE_JSON_INT, RatQError, lift_float_to_rat_q, parse_rat_q
 from fdrcert.receipts import (
     CODE_SCHEMA_OR_INTEGRITY_FAIL,
@@ -20,14 +31,19 @@ from fdrcert.receipts import (
     verify_receipt_integrity,
 )
 from fdrcert.shims import certify_payload, enforce_z3_zero_trust
+from fdrcert.shortlist_etd import (
+    etd_at_k_exact,
+    shortlist_fdr_exact,
+    singleton_rescue_gate_exact,
+)
 from fdrcert.tv_ripr import certify_fd5a, solve_tv_ripr_exact
 from fdrcert.wbh_certified import calibrated_fallback_q0, certify_fd1a, wbh_stepup_exact
 
 
-def test_z3_30_of_30_symbolic_verification() -> None:
+def test_z3_48_of_48_symbolic_verification() -> None:
     summary = run_all_z3_checks()
-    assert summary["total"] == 30
-    assert summary["passed"] == 30
+    assert summary["total"] == 48
+    assert summary["passed"] == 48
     assert summary["all_passed"] is True
     assert summary["elapsed_ms"] < 15_000.0
 
@@ -86,6 +102,44 @@ def test_exact_engines_and_ripr_solver() -> None:
     rc = certify_fd5a(cert, fail_closed=True)
     assert rc.verdict is True
     verify_receipt_integrity(rc)
+
+    # FD6 ETD@K, Shortlist-FDR duality & PINK1 singleton rescue
+    pink1 = [Fraction(34, 100)] + [Fraction(1, 100)] * 9
+    assert etd_at_k_exact(pink1, 10) == Fraction(43, 100)
+    assert shortlist_fdr_exact(pink1, 10) == Fraction(957, 1000)
+    assert singleton_rescue_gate_exact(pink1, 10, Fraction(5, 4), Fraction(1, 4)) is True
+    assert singleton_rescue_gate_exact([Fraction(7, 100)] * 10, 10, Fraction(5, 4), Fraction(1, 4)) is False
+
+    # FD7 Bayes prior-odds transport, binomial thinning & bounded soft reranking
+    r_odds = prior_odds_ratio_exact(Fraction(1, 10), Fraction(1, 2))
+    assert r_odds == Fraction(9, 1)
+    assert prior_odds_shift_exact(Fraction(1, 4), Fraction(1, 1)) == Fraction(1, 4)
+    assert prior_odds_shift_exact(Fraction(1, 4), r_odds) < prior_odds_shift_exact(Fraction(3, 5), r_odds)
+    assert thinned_rank_exact(10, 100, 25) == Fraction(1 + 24 * 9 / 99).limit_denominator(100) or (
+        thinned_rank_exact(10, 100, 25) == Fraction(1, 1) + Fraction(24 * 9, 99)
+    )
+    assert soft_rerank_exact(Fraction(4, 5), Fraction(0, 1)) == Fraction(4, 5)
+    assert soft_rerank_exact(Fraction(4, 5), Fraction(-2, 1), max_abs_delta=Fraction(1, 4)) == Fraction(
+        11, 20
+    )
+
+    # FD8 2-stage Benjamini-Bogomolov hierarchical FDR
+    assert bb_stage2_level_exact(Fraction(1, 20), 2, 10) == Fraction(1, 100)
+    assert bb_stage2_level_exact(Fraction(1, 20), 10, 10) == Fraction(1, 20)
+    assert bb_stepup_threshold_exact(Fraction(1, 20), 2, 10, 1, 5) < bb_stepup_threshold_exact(
+        Fraction(1, 20), 2, 10, 2, 5
+    )
+    bb_res = bb_two_stage_bh_exact(
+        [
+            [Fraction(1, 500), Fraction(1, 2)],
+            [Fraction(1, 50), Fraction(1, 2)],
+            [Fraction(1, 2), Fraction(4, 5)],
+        ],
+        Fraction(3, 100),
+        selected_indices=[0, 1],
+    )
+    assert bb_res["q_eff"] == "1/50"
+    assert bb_res["rejections_by_family"][0] == 1
 
 
 def test_zero_trust_z3_unknown_and_analytic_bridge_quarantine() -> None:

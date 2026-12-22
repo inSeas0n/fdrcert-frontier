@@ -4,13 +4,16 @@ import FDRCert.FD2_CompoundSL
 import FDRCert.FD3_OrderedFallback
 import FDRCert.FD4_PCarvingSelection
 import FDRCert.FD5_TVBallRIPr
+import FDRCert.FD6_ShortlistETDPareto
+import FDRCert.FD7_PriorOddsAndSoftRerank
+import FDRCert.FD8_BenjaminiBogomolovFDR
 
 /-!
-# FDRCert.Checkers — Executable Decidable Checkers, Soundness & 50 Golden Vectors (Pure-Init)
+# FDRCert.Checkers — Executable Decidable Checkers, Soundness & 80 Golden Vectors (Pure-Init)
 
-Defines executable `Bool` certificate verifiers for all 10 sub-pillars (`FD1a`–`FD5b`),
-proves their exact soundness theorems (`verifyFD1_sound`–`verifyFD5_sound` and compositional
-`verifyFDRCertPipeline_sound`), and embeds 50 kernel-checked positive, boundary, and bug-witness
+Defines executable `Bool` certificate verifiers for all 16 sub-pillars (`FD1a`–`FD8b`),
+proves their exact soundness theorems (`verifyFD1_sound`–`verifyFD8_sound` and compositional
+`verifyFDRCertPipeline_sound`), and embeds 80 kernel-checked positive, boundary, and bug-witness
 golden vectors (`goldenVectors`) with exact residual evaluation for 4-way cross-language parity.
 -/
 
@@ -23,6 +26,9 @@ open FD2
 open FD3
 open FD4
 open FD5
+open FD6
+open FD7
+open FD8
 
 /-! ### Generic List Boolean Predicates & Reflection Lemmas -/
 
@@ -210,12 +216,73 @@ structure FD5Cert where
   fd5b : FD5bCert
   deriving Repr
 
+structure FD6aCert where
+  ps : List RatQ
+  k : Nat
+  deriving Repr
+
+structure FD6bCert where
+  ps : List RatQ
+  k : Nat
+  tauEtd : RatQ
+  tauMax : RatQ
+  expectedRetain : Bool
+  deriving Repr
+
+structure FD6Cert where
+  fd6a : FD6aCert
+  fd6b : FD6bCert
+  deriving Repr
+
+structure FD7aCert where
+  p1 : RatQ
+  p2 : RatQ
+  r : RatQ
+  rank : Nat
+  kSrc : Nat
+  kTgt : Nat
+  deriving Repr
+
+structure FD7bCert where
+  b1 : RatQ
+  b2 : RatQ
+  d1 : RatQ
+  d2 : RatQ
+  bound : RatQ
+  deriving Repr
+
+structure FD7Cert where
+  fd7a : FD7aCert
+  fd7b : FD7bCert
+  deriving Repr
+
+structure FD8aCert where
+  q : RatQ
+  rSel : Nat
+  mFam : Nat
+  deriving Repr
+
+structure FD8bCert where
+  q : RatQ
+  rSel : Nat
+  mFam : Nat
+  famErrs : List RatQ
+  deriving Repr
+
+structure FD8Cert where
+  fd8a : FD8aCert
+  fd8b : FD8bCert
+  deriving Repr
+
 structure FDRCertPipelineCert where
   fd1 : FD1Cert
   fd2 : FD2Cert
   fd3 : FD3Cert
   fd4 : FD4Cert
   fd5 : FD5Cert
+  fd6 : FD6Cert
+  fd7 : FD7Cert
+  fd8 : FD8Cert
   deriving Repr
 
 /-! ### Executable Bool Checkers -/
@@ -332,8 +399,58 @@ def verifyFD5b (x : FD5bCert) : Bool :=
 def verifyFD5 (x : FD5Cert) : Bool :=
   verifyFD5a x.fd5a && verifyFD5b x.fd5b
 
+def verifyFD6a (x : FD6aCert) : Bool :=
+  decide (0 < x.k) &&
+  allB (fun p => leB zero p && leB p one) x.ps
+
+def verifyFD6b (x : FD6bCert) : Bool :=
+  decide (0 < x.k) &&
+  ltB zero x.tauMax &&
+  leB x.tauMax x.tauEtd &&
+  leB x.tauEtd (ofNat x.k) &&
+  allB (fun p => leB zero p && leB p one) x.ps &&
+  (singletonRescueGate x.ps x.k x.tauEtd x.tauMax == x.expectedRetain)
+
+def verifyFD6 (x : FD6Cert) : Bool :=
+  verifyFD6a x.fd6a && verifyFD6b x.fd6b
+
+def verifyFD7a (x : FD7aCert) : Bool :=
+  leB zero x.p1 && leB x.p1 one &&
+  leB zero x.p2 && leB x.p2 one &&
+  ltB x.p1 x.p2 &&
+  ltB zero x.r &&
+  decide (1 < x.kSrc) &&
+  decide (1 ≤ x.kTgt) &&
+  decide (x.kTgt ≤ x.kSrc) &&
+  decide (1 ≤ x.rank) &&
+  decide (x.rank ≤ x.kSrc)
+
+def verifyFD7b (x : FD7bCert) : Bool :=
+  leB zero x.bound &&
+  leB (absQ x.d1) x.bound &&
+  leB (absQ x.d2) x.bound
+
+def verifyFD7 (x : FD7Cert) : Bool :=
+  verifyFD7a x.fd7a && verifyFD7b x.fd7b
+
+def verifyFD8a (x : FD8aCert) : Bool :=
+  ltB zero x.q && ltB x.q one &&
+  decide (1 ≤ x.rSel) &&
+  decide (x.rSel ≤ x.mFam)
+
+def verifyFD8b (x : FD8bCert) : Bool :=
+  ltB zero x.q && ltB x.q one &&
+  decide (1 ≤ x.rSel) &&
+  decide (x.rSel ≤ x.mFam) &&
+  decide (x.famErrs.length ≤ x.rSel) &&
+  allB (fun f => leB zero f && leB (mul f (ofNat x.mFam)) (mul x.q (ofNat x.rSel))) x.famErrs
+
+def verifyFD8 (x : FD8Cert) : Bool :=
+  verifyFD8a x.fd8a && verifyFD8b x.fd8b
+
 def verifyFDRCertPipeline (p : FDRCertPipelineCert) : Bool :=
-  verifyFD1 p.fd1 && verifyFD2 p.fd2 && verifyFD3 p.fd3 && verifyFD4 p.fd4 && verifyFD5 p.fd5
+  verifyFD1 p.fd1 && verifyFD2 p.fd2 && verifyFD3 p.fd3 && verifyFD4 p.fd4 &&
+  verifyFD5 p.fd5 && verifyFD6 p.fd6 && verifyFD7 p.fd7 && verifyFD8 p.fd8
 
 /-! ### Checker Soundness Theorems -/
 
@@ -497,7 +614,126 @@ theorem verifyFD5_sound (x : FD5Cert) (h : verifyFD5 x = true) :
   have h2 := verifyFD5b_sound x.fd5b h.2
   exact ⟨h1.1, h1.2.1, h1.2.2, h2.2.2⟩
 
-/-- Compositional 5-pillar fail-closed pipeline soundness theorem. -/
+theorem verifyFD6a_sound (x : FD6aCert) (h : verifyFD6a x = true) :
+    ∃ (hk : 0 < x.k),
+      le zero (etdAtK x.ps x.k) ∧
+      le (etdAtK x.ps x.k) (ofNat x.k) ∧
+      le zero (shortlistFDR x.ps x.k hk) ∧
+      le (shortlistFDR x.ps x.k hk) one ∧
+      eqv (add (shortlistFDR x.ps x.k hk) (divNat (etdAtK x.ps x.k) x.k hk)) one := by
+  unfold verifyFD6a at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, allB_iff, leB_iff] at h
+  rcases h with ⟨hk, hps⟩
+  have hp0 : ∀ p ∈ x.ps, le zero p := fun p hp => (hps p hp).1
+  have hp1 : ∀ p ∈ x.ps, le p one := fun p hp => (hps p hp).2
+  have hetd := fd6a_etd_bounds x.ps x.k hp0 hp1
+  have hfdr := fd6a_shortlist_fdr_bounds x.ps x.k hk hp0 hp1
+  exact ⟨hk, hetd.1, hetd.2, hfdr.1, hfdr.2, fd6a_etd_fdr_duality x.ps x.k hk⟩
+
+theorem verifyFD6b_sound (x : FD6bCert) (h : verifyFD6b x = true) :
+    singletonRescueGate x.ps x.k x.tauEtd x.tauMax = x.expectedRetain ∧
+    ((∃ p ∈ x.ps.take x.k, le x.tauMax p) → x.expectedRetain = true) ∧
+    ((lt (etdAtK x.ps x.k) x.tauEtd ∧ ∀ p ∈ x.ps.take x.k, lt p x.tauMax) → x.expectedRetain = false) := by
+  unfold verifyFD6b at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, leB_iff, ltB_iff, allB_iff, beq_iff_eq] at h
+  rcases h with ⟨⟨⟨⟨⟨_, htauMax⟩, _⟩, _⟩, _⟩, hgate⟩
+  refine ⟨hgate, ?_, ?_⟩
+  · rintro ⟨p, hmem, hge⟩
+    have ht := fd6b_singleton_rescue_sound x.ps x.k x.tauEtd x.tauMax p hmem hge
+    exact hgate.symm.trans ht
+  · rintro ⟨hetd, hmax⟩
+    have hf := fd6b_diffuse_noise_abstain x.ps x.k x.tauEtd x.tauMax htauMax hetd hmax
+    exact hgate.symm.trans hf
+
+theorem verifyFD6_sound (x : FD6Cert) (h : verifyFD6 x = true) :
+    (∃ (hk : 0 < x.fd6a.k),
+      le zero (etdAtK x.fd6a.ps x.fd6a.k) ∧
+      le (etdAtK x.fd6a.ps x.fd6a.k) (ofNat x.fd6a.k) ∧
+      le zero (shortlistFDR x.fd6a.ps x.fd6a.k hk) ∧
+      le (shortlistFDR x.fd6a.ps x.fd6a.k hk) one) ∧
+    singletonRescueGate x.fd6b.ps x.fd6b.k x.fd6b.tauEtd x.fd6b.tauMax = x.fd6b.expectedRetain := by
+  unfold verifyFD6 at h
+  simp only [Bool.and_eq_true] at h
+  have ⟨hk, h1, h2, h3, h4, _⟩ := verifyFD6a_sound x.fd6a h.1
+  have h6b := verifyFD6b_sound x.fd6b h.2
+  exact ⟨⟨hk, h1, h2, h3, h4⟩, h6b.1⟩
+
+theorem verifyFD7a_sound (x : FD7aCert) (h : verifyFD7a x = true) :
+    ∃ (hp10 : le zero x.p1) (hp11 : le x.p1 one)
+      (hp20 : le zero x.p2) (hp21 : le x.p2 one)
+      (hr : lt zero x.r) (hK : 1 < x.kSrc),
+      le zero (priorOddsShift x.p1 x.r hp10 hp11 hr) ∧
+      le (priorOddsShift x.p2 x.r hp20 hp21 hr) one ∧
+      lt (priorOddsShift x.p1 x.r hp10 hp11 hr) (priorOddsShift x.p2 x.r hp20 hp21 hr) ∧
+      le one (thinnedRank x.rank x.kSrc x.kTgt hK) ∧
+      le (thinnedRank x.rank x.kSrc x.kTgt hK) (ofNat x.rank) := by
+  unfold verifyFD7a at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, leB_iff, ltB_iff] at h
+  rcases h with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hp10, hp11⟩, hp20⟩, hp21⟩, h12⟩, hr⟩, hK⟩, hKp1⟩, hKpK⟩, hr1⟩, hrK⟩
+  have hb1 := fd7a_prior_odds_bounds x.p1 x.r hp10 hp11 hr
+  have hb2 := fd7a_prior_odds_bounds x.p2 x.r hp20 hp21 hr
+  have hm := fd7a_prior_odds_strict_mono x.p1 x.p2 x.r hp10 hp11 hp20 hp21 hr h12
+  have ht := fd7a_binomial_thinning_shrink x.rank x.kSrc x.kTgt hK hKp1 hKpK hr1 hrK
+  exact ⟨hp10, hp11, hp20, hp21, hr, hK, hb1.1, hb2.2, hm, ht.1, ht.2.1⟩
+
+theorem verifyFD7b_sound (x : FD7bCert) (h : verifyFD7b x = true) :
+    le (absQ (sub (sub (softRerank x.b1 x.d1) (softRerank x.b2 x.d2)) (sub x.b1 x.b2)))
+       (mul two x.bound) := by
+  unfold verifyFD7b at h
+  simp only [Bool.and_eq_true, leB_iff] at h
+  rcases h with ⟨⟨_, hd1⟩, hd2⟩
+  exact fd7b_soft_rerank_bounded_margin x.b1 x.b2 x.d1 x.d2 x.bound hd1 hd2
+
+theorem verifyFD7_sound (x : FD7Cert) (h : verifyFD7 x = true) :
+    (∃ (hp10 : le zero x.fd7a.p1) (hp11 : le x.fd7a.p1 one)
+       (hp20 : le zero x.fd7a.p2) (hp21 : le x.fd7a.p2 one)
+       (hr : lt zero x.fd7a.r),
+       lt (priorOddsShift x.fd7a.p1 x.fd7a.r hp10 hp11 hr)
+          (priorOddsShift x.fd7a.p2 x.fd7a.r hp20 hp21 hr)) ∧
+    le (absQ (sub (sub (softRerank x.fd7b.b1 x.fd7b.d1) (softRerank x.fd7b.b2 x.fd7b.d2))
+                  (sub x.fd7b.b1 x.fd7b.b2)))
+       (mul two x.fd7b.bound) := by
+  unfold verifyFD7 at h
+  simp only [Bool.and_eq_true] at h
+  have ⟨hp10, hp11, hp20, hp21, hr, _, _, _, hmono, _, _⟩ := verifyFD7a_sound x.fd7a h.1
+  exact ⟨⟨hp10, hp11, hp20, hp21, hr, hmono⟩, verifyFD7b_sound x.fd7b h.2⟩
+
+theorem verifyFD8a_sound (x : FD8aCert) (h : verifyFD8a x = true) :
+    ∃ (hm : 0 < x.mFam),
+      lt zero (bbStage2Level x.q x.rSel x.mFam hm) ∧
+      le (bbStage2Level x.q x.rSel x.mFam hm) x.q ∧
+      lt (bbStage2Level x.q x.rSel x.mFam hm) one := by
+  unfold verifyFD8a at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, ltB_iff] at h
+  rcases h with ⟨⟨⟨hq0, hq1⟩, hr1⟩, hrm⟩
+  have hm : 0 < x.mFam := Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_trans hr1 hrm)
+  exact ⟨hm, fd8a_bb_level_bounds x.q x.rSel x.mFam hq0 hq1 hr1 hrm hm⟩
+
+theorem verifyFD8b_sound (x : FD8bCert) (h : verifyFD8b x = true) :
+    ∃ (hr : 0 < x.rSel) (hm : 0 < x.mFam),
+      le (divNat (sumQ x.famErrs) x.rSel hr) (divNat (mul (ofNat x.famErrs.length) x.q) x.mFam hm) ∧
+      le (divNat (sumQ x.famErrs) x.rSel hr) x.q := by
+  unfold verifyFD8b at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, leB_iff, ltB_iff, allB_iff] at h
+  rcases h with ⟨⟨⟨⟨⟨hq0, _⟩, hr1⟩, hrm⟩, hlen⟩, hfams⟩
+  have hr : 0 < x.rSel := Nat.lt_of_lt_of_le Nat.zero_lt_one hr1
+  have hm : 0 < x.mFam := Nat.lt_of_lt_of_le hr hrm
+  have heach : ∀ f ∈ x.famErrs, le f (bbStage2Level x.q x.rSel x.mFam hm) := by
+    intro f hf
+    unfold bbStage2Level
+    exact (le_divNat_iff hm).mpr (hfams f hf).2
+  exact ⟨hr, hm, fd8b_bb_selective_fdr_bound x.q x.rSel x.mFam x.famErrs (le_of_lt hq0) hr hrm hm hlen heach⟩
+
+theorem verifyFD8_sound (x : FD8Cert) (h : verifyFD8 x = true) :
+    (∃ (hm : 0 < x.fd8a.mFam), le (bbStage2Level x.fd8a.q x.fd8a.rSel x.fd8a.mFam hm) x.fd8a.q) ∧
+    (∃ (hr : 0 < x.fd8b.rSel), le (divNat (sumQ x.fd8b.famErrs) x.fd8b.rSel hr) x.fd8b.q) := by
+  unfold verifyFD8 at h
+  simp only [Bool.and_eq_true] at h
+  have ⟨hm, _, hle, _⟩ := verifyFD8a_sound x.fd8a h.1
+  have ⟨hr, _, _, hq⟩ := verifyFD8b_sound x.fd8b h.2
+  exact ⟨⟨hm, hle⟩, ⟨hr, hq⟩⟩
+
+/-- Compositional 8-pillar fail-closed pipeline soundness theorem. -/
 theorem verifyFDRCertPipeline_sound (p : FDRCertPipelineCert)
     (h : verifyFDRCertPipeline p = true) :
     le (mixtureRisk p.fd1.fd1a.c p.fd1.fd1a.fw p.fd1.fd1a.f0) p.fd1.fd1a.q ∧
@@ -513,18 +749,27 @@ theorem verifyFDRCertPipeline_sound (p : FDRCertPipelineCert)
        (mul p.fd4.fd4b.alpha (dotQ (p.fd4.fd4b.nuPre ++ p.fd4.fd4b.nuSuf) (p.fd4.fd4b.fPre ++ p.fd4.fd4b.fSuf))) ∧
     eqv (sumQ p.fd5.fd5a.rU) one ∧
     le (dotQ p.fd5.fd5a.r p.fd5.fd5a.es) one ∧
-    le (martingaleChain p.fd5.fd5b.m0 p.fd5.fd5b.es) p.fd5.fd5b.m0 := by
+    le (martingaleChain p.fd5.fd5b.m0 p.fd5.fd5b.es) p.fd5.fd5b.m0 ∧
+    singletonRescueGate p.fd6.fd6b.ps p.fd6.fd6b.k p.fd6.fd6b.tauEtd p.fd6.fd6b.tauMax =
+      p.fd6.fd6b.expectedRetain ∧
+    le (absQ (sub (sub (softRerank p.fd7.fd7b.b1 p.fd7.fd7b.d1) (softRerank p.fd7.fd7b.b2 p.fd7.fd7b.d2))
+                  (sub p.fd7.fd7b.b1 p.fd7.fd7b.b2)))
+       (mul two p.fd7.fd7b.bound) ∧
+    (∃ (hr : 0 < p.fd8.fd8b.rSel), le (divNat (sumQ p.fd8.fd8b.famErrs) p.fd8.fd8b.rSel hr) p.fd8.fd8b.q) := by
   unfold verifyFDRCertPipeline at h
   simp only [Bool.and_eq_true] at h
-  rcases h with ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩
+  rcases h with ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩
   have s1 := verifyFD1_sound p.fd1 h1
   have s2 := verifyFD2_sound p.fd2 h2
   have s3 := verifyFD3_sound p.fd3 h3
   have s4 := verifyFD4_sound p.fd4 h4
   have s5 := verifyFD5_sound p.fd5 h5
-  exact ⟨s1.1, s1.2.1, s2.1, s2.2, s3.1, s3.2, s4.1, s4.2, s5.1, s5.2.2.1, s5.2.2.2⟩
+  have s6 := verifyFD6_sound p.fd6 h6
+  have s7 := verifyFD7_sound p.fd7 h7
+  have s8 := verifyFD8_sound p.fd8 h8
+  exact ⟨s1.1, s1.2.1, s2.1, s2.2, s3.1, s3.2, s4.1, s4.2, s5.1, s5.2.2.1, s5.2.2.2, s6.2, s7.2, s8.2⟩
 
-/-! ### 50 Kernel-Checked Golden Vectors (Positive, Boundary, Bug Witnesses) -/
+/-! ### 80 Kernel-Checked Golden Vectors (Positive, Boundary, Bug Witnesses) -/
 
 inductive GoldenPayload where
   | fd1a (c : FD1aCert)
@@ -537,6 +782,12 @@ inductive GoldenPayload where
   | fd4b (c : FD4bCert)
   | fd5a (c : FD5aCert)
   | fd5b (c : FD5bCert)
+  | fd6a (c : FD6aCert)
+  | fd6b (c : FD6bCert)
+  | fd7a (c : FD7aCert)
+  | fd7b (c : FD7bCert)
+  | fd8a (c : FD8aCert)
+  | fd8b (c : FD8bCert)
   deriving Repr
 
 def GoldenPayload.verify : GoldenPayload → Bool
@@ -550,6 +801,12 @@ def GoldenPayload.verify : GoldenPayload → Bool
   | .fd4b c => verifyFD4b c
   | .fd5a c => verifyFD5a c
   | .fd5b c => verifyFD5b c
+  | .fd6a c => verifyFD6a c
+  | .fd6b c => verifyFD6b c
+  | .fd7a c => verifyFD7a c
+  | .fd7b c => verifyFD7b c
+  | .fd8a c => verifyFD8a c
+  | .fd8b c => verifyFD8b c
 
 /-- Exact canonical rational residual for 4-way cross-language parity. -/
 def GoldenPayload.residual : GoldenPayload → RatQ
@@ -565,6 +822,16 @@ def GoldenPayload.residual : GoldenPayload → RatQ
           (mul (dotQ c.nuPre c.fPre) (sumQ (c.nuPre ++ c.nuSuf)))
   | .fd5a c => sub one (dotQ c.r c.es)
   | .fd5b c => sub c.m0 (martingaleChain c.m0 c.es)
+  | .fd6a c => sub (ofNat c.k) (etdAtK c.ps c.k)
+  | .fd6b c => maxQ (sub (etdAtK c.ps c.k) c.tauEtd) (sub (maxListQ (c.ps.take c.k)) c.tauMax)
+  | .fd7a c =>
+      sub (mul (mul c.p2 c.r) (priorOddsDenom c.p1 c.r))
+          (mul (mul c.p1 c.r) (priorOddsDenom c.p2 c.r))
+  | .fd7b c =>
+      sub (mul two c.bound)
+          (absQ (sub (sub (softRerank c.b1 c.d1) (softRerank c.b2 c.d2)) (sub c.b1 c.b2)))
+  | .fd8a c => sub (mul c.q (ofNat c.mFam)) (mul c.q (ofNat c.rSel))
+  | .fd8b c => sub (mul c.q (ofNat c.rSel)) (sumQ c.famErrs)
 
 structure GoldenVector where
   id : String
@@ -806,10 +1073,107 @@ def goldenVectors : List GoldenVector := [
                        m0 := one, es := [mkQ 9 10 (by decide)] } },
   { id := "GV-FD5b-05", pillar := "FD5b", kind := "bug", expectedVerdict := false,
     payload := .fd5b { lam := half, e1 := one, e2 := one,
-                       m0 := one, es := [mkQ 9 10 (by decide), mkQ 11 10 (by decide)] } }
+                       m0 := one, es := [mkQ 9 10 (by decide), mkQ 11 10 (by decide)] } },
+
+  -- FD6a (5 vectors: 2 positive, 1 boundary, 2 bug)
+  { id := "GV-FD6a-01", pillar := "FD6a", kind := "positive", expectedVerdict := true,
+    payload := .fd6a { ps := [mkQ 4 5 (by decide), mkQ 3 5 (by decide),
+                              mkQ 2 5 (by decide), mkQ 1 5 (by decide)], k := 4 } },
+  { id := "GV-FD6a-02", pillar := "FD6a", kind := "positive", expectedVerdict := true,
+    payload := .fd6a { ps := pink1Shortlist, k := 10 } },
+  { id := "GV-FD6a-03", pillar := "FD6a", kind := "boundary", expectedVerdict := true,
+    payload := .fd6a { ps := [one, one, one], k := 3 } },
+  { id := "GV-FD6a-04", pillar := "FD6a", kind := "bug", expectedVerdict := false,
+    payload := .fd6a { ps := [mkQ 3 2 (by decide), mkQ 6 5 (by decide)], k := 2 } },
+  { id := "GV-FD6a-05", pillar := "FD6a", kind := "bug", expectedVerdict := false,
+    payload := .fd6a { ps := [half, quarter], k := 0 } },
+
+  -- FD6b (5 vectors: 2 positive [singleton rescue + diffuse abstain], 1 boundary, 2 bug)
+  { id := "GV-FD6b-01", pillar := "FD6b", kind := "positive", expectedVerdict := true,
+    payload := .fd6b { ps := pink1Shortlist, k := 10,
+                       tauEtd := mkQ 5 4 (by decide), tauMax := quarter,
+                       expectedRetain := true } },
+  { id := "GV-FD6b-02", pillar := "FD6b", kind := "positive", expectedVerdict := true,
+    payload := .fd6b { ps := [mkQ 2 25 (by decide), mkQ 7 100 (by decide),
+                              mkQ 3 50 (by decide), mkQ 1 20 (by decide), mkQ 1 20 (by decide)],
+                       k := 5, tauEtd := mkQ 5 4 (by decide), tauMax := quarter,
+                       expectedRetain := false } },
+  { id := "GV-FD6b-03", pillar := "FD6b", kind := "boundary", expectedVerdict := true,
+    payload := .fd6b { ps := [quarter, quarter, quarter, quarter, quarter],
+                       k := 5, tauEtd := mkQ 5 4 (by decide), tauMax := quarter,
+                       expectedRetain := true } },
+  { id := "GV-FD6b-04", pillar := "FD6b", kind := "bug", expectedVerdict := false,
+    payload := .fd6b { ps := pink1Shortlist, k := 10,
+                       tauEtd := mkQ 5 4 (by decide), tauMax := quarter,
+                       expectedRetain := false } },
+  { id := "GV-FD6b-05", pillar := "FD6b", kind := "bug", expectedVerdict := false,
+    payload := .fd6b { ps := [half, half], k := 2,
+                       tauEtd := quarter, tauMax := half,
+                       expectedRetain := true } },
+
+  -- FD7a (5 vectors: 2 positive, 1 boundary, 2 bug)
+  { id := "GV-FD7a-01", pillar := "FD7a", kind := "positive", expectedVerdict := true,
+    payload := .fd7a { p1 := quarter, p2 := mkQ 3 5 (by decide), r := ofNat 3,
+                       rank := 10, kSrc := 100, kTgt := 25 } },
+  { id := "GV-FD7a-02", pillar := "FD7a", kind := "positive", expectedVerdict := true,
+    payload := .fd7a { p1 := tenth, p2 := half, r := quarter,
+                       rank := 5, kSrc := 372, kTgt := 38 } },
+  { id := "GV-FD7a-03", pillar := "FD7a", kind := "boundary", expectedVerdict := true,
+    payload := .fd7a { p1 := zero, p2 := one, r := one,
+                       rank := 1, kSrc := 2, kTgt := 2 } },
+  { id := "GV-FD7a-04", pillar := "FD7a", kind := "bug", expectedVerdict := false,
+    payload := .fd7a { p1 := half, p2 := mkQ 6 5 (by decide), r := two,
+                       rank := 3, kSrc := 10, kTgt := 5 } },
+  { id := "GV-FD7a-05", pillar := "FD7a", kind := "bug", expectedVerdict := false,
+    payload := .fd7a { p1 := quarter, p2 := mkQ 3 4 (by decide), r := zero,
+                       rank := 3, kSrc := 10, kTgt := 5 } },
+
+  -- FD7b (5 vectors: 2 positive, 1 boundary, 2 bug)
+  { id := "GV-FD7b-01", pillar := "FD7b", kind := "positive", expectedVerdict := true,
+    payload := .fd7b { b1 := mkQ 3 2 (by decide), b2 := half,
+                       d1 := quarter, d2 := mkQ (-1) 4 (by decide), bound := half } },
+  { id := "GV-FD7b-02", pillar := "FD7b", kind := "positive", expectedVerdict := true,
+    payload := .fd7b { b1 := mkQ 4 5 (by decide), b2 := fifth,
+                       d1 := mkQ (-1) 4 (by decide), d2 := mkQ 1 8 (by decide), bound := quarter } },
+  { id := "GV-FD7b-03", pillar := "FD7b", kind := "boundary", expectedVerdict := true,
+    payload := .fd7b { b1 := two, b2 := one, d1 := zero, d2 := zero, bound := zero } },
+  { id := "GV-FD7b-04", pillar := "FD7b", kind := "bug", expectedVerdict := false,
+    payload := .fd7b { b1 := mkQ 4 5 (by decide), b2 := half,
+                       d1 := mkQ (-4) 5 (by decide), d2 := zero, bound := quarter } },
+  { id := "GV-FD7b-05", pillar := "FD7b", kind := "bug", expectedVerdict := false,
+    payload := .fd7b { b1 := one, b2 := half, d1 := zero, d2 := zero, bound := mkQ (-1) 4 (by decide) } },
+
+  -- FD8a (5 vectors: 2 positive, 1 boundary, 2 bug)
+  { id := "GV-FD8a-01", pillar := "FD8a", kind := "positive", expectedVerdict := true,
+    payload := .fd8a { q := twentieth, rSel := 2, mFam := 10 } },
+  { id := "GV-FD8a-02", pillar := "FD8a", kind := "positive", expectedVerdict := true,
+    payload := .fd8a { q := tenth, rSel := 5, mFam := 25 } },
+  { id := "GV-FD8a-03", pillar := "FD8a", kind := "boundary", expectedVerdict := true,
+    payload := .fd8a { q := twentieth, rSel := 8, mFam := 8 } },
+  { id := "GV-FD8a-04", pillar := "FD8a", kind := "bug", expectedVerdict := false,
+    payload := .fd8a { q := twentieth, rSel := 12, mFam := 10 } },
+  { id := "GV-FD8a-05", pillar := "FD8a", kind := "bug", expectedVerdict := false,
+    payload := .fd8a { q := twentieth, rSel := 0, mFam := 10 } },
+
+  -- FD8b (5 vectors: 2 positive, 1 boundary, 2 bug)
+  { id := "GV-FD8b-01", pillar := "FD8b", kind := "positive", expectedVerdict := true,
+    payload := .fd8b { q := twentieth, rSel := 2, mFam := 10,
+                       famErrs := [mkQ 1 100 (by decide), mkQ 1 200 (by decide)] } },
+  { id := "GV-FD8b-02", pillar := "FD8b", kind := "positive", expectedVerdict := true,
+    payload := .fd8b { q := tenth, rSel := 3, mFam := 6,
+                       famErrs := [twentieth, mkQ 1 25 (by decide), mkQ 1 50 (by decide)] } },
+  { id := "GV-FD8b-03", pillar := "FD8b", kind := "boundary", expectedVerdict := true,
+    payload := .fd8b { q := tenth, rSel := 2, mFam := 2,
+                       famErrs := [tenth, tenth] } },
+  { id := "GV-FD8b-04", pillar := "FD8b", kind := "bug", expectedVerdict := false,
+    payload := .fd8b { q := twentieth, rSel := 2, mFam := 10,
+                       famErrs := [twentieth, twentieth] } },
+  { id := "GV-FD8b-05", pillar := "FD8b", kind := "bug", expectedVerdict := false,
+    payload := .fd8b { q := twentieth, rSel := 2, mFam := 10,
+                       famErrs := [mkQ 1 100 (by decide), mkQ 1 100 (by decide), mkQ 1 100 (by decide)] } }
 ]
 
-theorem goldenVectors_count : goldenVectors.length = 50 := rfl
+theorem goldenVectors_count : goldenVectors.length = 80 := rfl
 
 theorem goldenVectors_all_match :
     goldenVectors.all (fun v => v.payload.verify == v.expectedVerdict) = true := by

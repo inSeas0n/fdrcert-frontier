@@ -1,9 +1,9 @@
-"""Reproducible 30/30 Z3 (QF_LRA / QF_NRA) symbolic verification suite for FDRCert v1.0.0.
+"""Reproducible 48/48 Z3 (QF_LRA / QF_NRA) symbolic verification suite for FDRCert v1.1.0.
 
-Verifies all 10 sub-pillars (FD1a-FD5b) with 3 checks per sub-pillar:
+Verifies all 16 sub-pillars (FD1a-FD8b) with 3 checks per sub-pillar:
   1. Anti-vacuity inhabitation (`sat`)
   2. Negated soundness obligation (`unsat`), using alias-eliminated KKT complementarity for FD5a
-  3. Concrete failure-mode bug witness BUG1a-BUG5b (`sat`)
+  3. Concrete failure-mode bug witness BUG1a-BUG8b (`sat`)
 
 Strictly fails closed if Z3 ever returns `z3.unknown`.
 """
@@ -491,8 +491,271 @@ def _check_fd5b() -> list[Z3CheckResult]:
     return results
 
 
+def _check_fd6a() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    p1, p2, p3, p4, q1, q2, q3, q4 = z3.Reals("p1 p2 p3 p4 q1 q2 q3 q4")
+    etd1 = p1 + p2 + p3 + p4
+    etd2 = q1 + q2 + q3 + q4
+    fdr1 = 1 - etd1 / 4
+    fdr2 = 1 - etd2 / 4
+    premises = [
+        p1 >= 0,
+        p1 <= 1,
+        p2 >= 0,
+        p2 <= 1,
+        p3 >= 0,
+        p3 <= 1,
+        p4 >= 0,
+        p4 <= 1,
+        q1 >= 0,
+        q1 <= 1,
+        q2 >= 0,
+        q2 <= 1,
+        q3 >= 0,
+        q3 <= 1,
+        q4 >= 0,
+        q4 <= 1,
+        etd1 < etd2,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD6a_anti_vacuity", "FD6a", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    goal = z3.And(
+        etd1 >= 0,
+        etd1 <= 4,
+        fdr1 >= 0,
+        fdr1 <= 1,
+        fdr1 + etd1 / 4 == 1,
+        fdr2 < fdr1,
+    )
+    s_unsat.add(z3.Not(goal))
+    results.append(_check_solver("FD6a_soundness", "FD6a", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(p1 == z3.Q(3, 2), p2 == z3.Q(6, 5), p1 + p2 > 2, 1 - (p1 + p2) / 2 < 0)
+    results.append(_check_solver("BUG6a_uncalibrated_etd_exceeds_k", "FD6a", "bug_sat", s_bug, "sat"))
+    return results
+
+
+def _check_fd6b() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    p1, p2, p3, tau_etd, tau_max = z3.Reals("p1 p2 p3 tau_etd tau_max")
+    etd = p1 + p2 + p3
+    pmax12 = z3.If(p1 >= p2, p1, p2)
+    pmax = z3.If(pmax12 >= p3, pmax12, p3)
+    gate = z3.Or(etd >= tau_etd, pmax >= tau_max)
+    premises = [
+        p1 >= 0,
+        p1 <= 1,
+        p2 >= 0,
+        p2 <= 1,
+        p3 >= 0,
+        p3 <= 1,
+        tau_max > 0,
+        tau_max <= tau_etd,
+        tau_etd <= 3,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD6b_anti_vacuity", "FD6b", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    singleton_rescued = z3.Implies(z3.Or(p1 >= tau_max, p2 >= tau_max, p3 >= tau_max), gate)
+    diffuse_abstained = z3.Implies(
+        z3.And(etd < tau_etd, p1 < tau_max, p2 < tau_max, p3 < tau_max),
+        z3.Not(gate),
+    )
+    s_unsat.add(z3.Not(z3.And(singleton_rescued, diffuse_abstained)))
+    results.append(_check_solver("FD6b_soundness", "FD6b", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(
+        p1 == z3.Q(34, 100),
+        p2 == z3.Q(1, 100),
+        p3 == z3.Q(1, 100),
+        tau_etd == z3.Q(5, 4),
+        tau_max == z3.Q(1, 4),
+        etd < tau_etd,
+        gate,
+    )
+    results.append(_check_solver("BUG6b_pure_etd_drops_singleton", "FD6b", "bug_sat", s_bug, "sat"))
+    return results
+
+
+def _check_fd7a() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    p1, p2, r, k_src, k_tgt, rank = z3.Reals("p1 p2 r k_src k_tgt rank")
+    den1 = p1 * r + (1 - p1)
+    den2 = p2 * r + (1 - p2)
+    premises = [
+        p1 >= 0,
+        p1 <= 1,
+        p2 >= 0,
+        p2 <= 1,
+        p1 < p2,
+        r > 0,
+        k_src > 1,
+        k_tgt >= 1,
+        k_tgt <= k_src,
+        rank >= 1,
+        rank <= k_src,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD7a_anti_vacuity", "FD7a", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    # Cleared-denominator Bayes prior-odds bounds, monotonicity, identity, and thinning shrinkage
+    goal = z3.And(
+        den1 > 0,
+        den2 > 0,
+        p1 * r >= 0,
+        p1 * r <= den1,
+        p2 * r >= 0,
+        p2 * r <= den2,
+        (p1 * r) * den2 < (p2 * r) * den1,
+        z3.Implies(r == 1, p1 * r == p1 * den1),
+        (k_tgt - 1) * (rank - 1) >= 0,
+        (k_tgt - 1) * (rank - 1) <= (rank - 1) * (k_src - 1),
+        (k_tgt - 1) * (rank - 1) <= (k_tgt - 1) * (k_src - 1),
+    )
+    s_unsat.add(z3.Not(goal))
+    results.append(_check_solver("FD7a_soundness", "FD7a", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(
+        p1 == z3.Q(3, 5),
+        r == 3,
+        p1 * 2 > 1,
+        p1 * r < p1 * r + (1 - p1),
+    )
+    results.append(_check_solver("BUG7a_naive_prob_scale_overflow", "FD7a", "bug_sat", s_bug, "sat"))
+    return results
+
+
+def _check_fd7b() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    b1, b2, d1, d2, bound = z3.Reals("b1 b2 d1 d2 bound")
+    premises = [
+        bound >= 0,
+        d1 >= -bound,
+        d1 <= bound,
+        d2 >= -bound,
+        d2 <= bound,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD7b_anti_vacuity", "FD7b", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    shift = ((b1 + d1) - (b2 + d2)) - (b1 - b2)
+    goal = z3.And(
+        shift >= -2 * bound,
+        shift <= 2 * bound,
+        z3.Implies(d1 == 0, b1 + d1 == b1),
+    )
+    s_unsat.add(z3.Not(goal))
+    results.append(_check_solver("FD7b_soundness", "FD7b", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(
+        b1 == z3.Q(4, 5),
+        bound == z3.Q(1, 4),
+        b1 > 2 * bound,
+        b1 - bound > z3.Q(1, 2),
+    )
+    results.append(
+        _check_solver("BUG7b_unbounded_hard_filter_drops_cognate", "FD7b", "bug_sat", s_bug, "sat")
+    )
+    return results
+
+
+def _check_fd8a() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    q, r_sel, m_fam = z3.Reals("q r_sel m_fam")
+    premises = [
+        q > 0,
+        q < 1,
+        r_sel >= 1,
+        r_sel <= m_fam,
+        m_fam >= 1,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD8a_anti_vacuity", "FD8a", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    goal = z3.And(
+        q * r_sel > 0,
+        q * r_sel <= q * m_fam,
+        q * r_sel < m_fam,
+        z3.Implies(r_sel < m_fam, q * r_sel < q * m_fam),
+        z3.Implies(r_sel == m_fam, q * r_sel == q * m_fam),
+    )
+    s_unsat.add(z3.Not(goal))
+    results.append(_check_solver("FD8a_soundness", "FD8a", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(
+        q == z3.Q(1, 20),
+        r_sel == 2,
+        m_fam == 10,
+        q * m_fam > q * r_sel,
+    )
+    results.append(_check_solver("BUG8a_unadjusted_stage2_inflates_fdr", "FD8a", "bug_sat", s_bug, "sat"))
+    return results
+
+
+def _check_fd8b() -> list[Z3CheckResult]:
+    results: list[Z3CheckResult] = []
+    q, r_sel, m_fam, f1, f2, k1, k2 = z3.Reals("q r_sel m_fam f1 f2 k1 k2")
+    premises = [
+        q > 0,
+        q < 1,
+        r_sel >= 2,
+        r_sel <= m_fam,
+        f1 >= 0,
+        f2 >= 0,
+        f1 * m_fam <= q * r_sel,
+        f2 * m_fam <= q * r_sel,
+        k1 >= 1,
+        k1 < k2,
+    ]
+
+    s_sat = z3.Solver()
+    s_sat.add(*premises)
+    results.append(_check_solver("FD8b_anti_vacuity", "FD8b", "sat", s_sat, "sat"))
+
+    s_unsat = z3.Solver()
+    s_unsat.add(*premises)
+    goal = z3.And(
+        (f1 + f2) * m_fam <= 2 * q * r_sel,
+        f1 + f2 <= q * r_sel,
+        k1 * q * r_sel < k2 * q * r_sel,
+    )
+    s_unsat.add(z3.Not(goal))
+    results.append(_check_solver("FD8b_soundness", "FD8b", "unsat", s_unsat, "unsat"))
+
+    s_bug = z3.Solver()
+    s_bug.add(q == z3.Q(1, 20), r_sel == 12, m_fam == 10, q * r_sel > q * m_fam)
+    results.append(_check_solver("BUG8b_overselect_family_breach", "FD8b", "bug_sat", s_bug, "sat"))
+    return results
+
+
 def run_all_z3_checks() -> dict[str, Any]:
-    """Run all 30 Z3 verification obligations and return a structured summary."""
+    """Run all 48 Z3 verification obligations and return a structured summary."""
     t0 = time.perf_counter()
     checks: list[Z3CheckResult] = []
     for fn in (
@@ -506,6 +769,12 @@ def run_all_z3_checks() -> dict[str, Any]:
         _check_fd4b,
         _check_fd5a,
         _check_fd5b,
+        _check_fd6a,
+        _check_fd6b,
+        _check_fd7a,
+        _check_fd7b,
+        _check_fd8a,
+        _check_fd8b,
     ):
         checks.extend(fn())
     total_ms = (time.perf_counter() - t0) * 1000.0
@@ -514,7 +783,7 @@ def run_all_z3_checks() -> dict[str, Any]:
         "schema_version": "fdrcert-z3-v1",
         "total": len(checks),
         "passed": passed_count,
-        "all_passed": passed_count == len(checks) and len(checks) == 30,
+        "all_passed": passed_count == len(checks) and len(checks) == 48,
         "elapsed_ms": round(total_ms, 3),
         "checks": [
             {

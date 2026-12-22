@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fdrcert"
-version = "1.0.0"
-description = "Proof-carrying certified weighted Benjamini-Hochberg, compound-p Support-Line local FDR, ordered sequential fallback procedures, post-selection p-carving, and TV-ball composite-null RIPr oracles."
+version = "1.1.0"
+description = "Proof-carrying certified weighted Benjamini-Hochberg, compound-p Support-Line local FDR, ordered sequential fallback, post-selection p-carving, TV-ball composite-null RIPr, shortlist ETD@K/Singleton-Rescue Pareto, Bayes prior-odds/soft reranking, and 2-stage Benjamini-Bogomolov hierarchical FDR oracles."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.14,<3.15"

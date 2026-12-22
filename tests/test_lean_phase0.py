@@ -1,4 +1,4 @@
-"""Phase 0 Pure-Init Lean 4.37.0 gate: lake build, axioms, golden vectors, 10 neg controls."""
+"""Phase 0 Pure-Init Lean 4.37.0 gate: lake build, axioms, golden vectors, 16 neg controls."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def test_toolchain_and_lexical_hygiene() -> None:
         LEAN_DIR / "EmitGoldenVectors.lean",
         *sorted((LEAN_DIR / "FDRCert").glob("*.lean")),
     ]
-    assert len(pos_files) == 11
+    assert len(pos_files) == 14
 
     total_theorems = 0
     for fpath in pos_files:
@@ -121,15 +121,15 @@ def test_sequential_lake_build_axioms_and_golden_vectors() -> None:
     recorded_sha = sha_path.read_text(encoding="utf-8").strip().split()[0]
     assert actual_sha == recorded_sha
     doc = json.loads(raw.decode("utf-8"))
-    assert doc["count"] == len(doc["vectors"]) >= 40
+    assert doc["count"] == len(doc["vectors"]) == 80
     for vec in doc["vectors"]:
         assert vec["expected_verdict"] == vec["lean_verdict"]
 
 
-def test_all_ten_negative_controls_refuted_by_kernel() -> None:
+def test_all_sixteen_negative_controls_refuted_by_kernel() -> None:
     env = _lean_env()
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 10
+    assert len(neg_files) == 16
     for nf in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(nf)],
